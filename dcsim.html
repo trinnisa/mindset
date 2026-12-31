@@ -1,0 +1,1565 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lab AR Arus Loop DC</title>
+<meta name="claude:search" content="Simulator 3D rangkaian listrik DC dua loop dengan asisten kartun yang menulis di whiteboard dan bersuara. Siswa mengisi tegangan dan resistor, lalu melihat penyelesaian arus loop dengan sistem persamaan linear dan determinan matriks. Ada mode kamera AR.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8eef0;--panel:#fff;--ink:#14242e;--line:#b9c8cf;--blue:#1d5fd1;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101c23;--panel:#192a34;--ink:#eaf2f5;--line:#365060;--blue:#7fb0ff;--on:#0b1a2e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101c23;--panel:#192a34;--ink:#eaf2f5;--line:#365060;--blue:#7fb0ff;--on:#0b1a2e;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Atkinson Hyperlegible',sans-serif}
+main{max-width:960px;margin:auto;padding:12px}h1{font-size:1.4rem;margin:4px 0 10px}h2{font-size:1.1rem}
+#stage{position:relative;height:min(68vh,620px);min-height:380px;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:linear-gradient(#bcd9e6 65%,#8a9ea6 65%);touch-action:none}
+video,canvas.gl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}video{display:none}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+button{font:inherit;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.p{background:var(--blue);color:var(--on);border-color:var(--blue);font-weight:700}
+:focus-visible{outline:3px solid var(--blue)}
+label{flex:1;min-width:90px;font-size:.85rem}input{width:100%;font:inherit;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px;text-align:left}
+pre{font:inherit;white-space:pre-wrap;margin:4px 0 14px}#msg{margin:4px 0;min-height:1.5em}
+</style>
+<style>
+#docGuide{position:fixed;right:14px;bottom:14px;z-index:30;width:300px;max-width:calc(100vw - 24px);background:#fff;border:3px solid #0f3460;border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.32);overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#14242e}
+#dgHead{display:flex;align-items:center;justify-content:space-between;background:#0f3460;color:#fff;padding:6px 10px;font-size:12.5px;font-weight:700}
+#dgHead button{padding:2px 8px;font-size:11.5px;border-radius:6px;border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;cursor:pointer}
+#dgBody{display:flex;gap:8px;padding:8px 10px 6px;align-items:flex-start}
+#dgCanvas{width:76px;height:96px;flex:0 0 76px;border-radius:10px;background:linear-gradient(#e8f1fa 72%,#b7c9d8 72%);border:1px solid #cbd5dc}
+#dgBubble{flex:1;min-width:0}
+#dgTitle{font-size:12px;font-weight:700;color:#0f3460;margin-bottom:3px}
+#dgText{font-size:11.8px;line-height:1.4;margin:0;color:#1f2933;max-height:82px;overflow:auto}
+#dgFoot{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 10px 8px;border-top:1px solid #e2e8f0;background:#f8fafc}
+#dgFoot button{padding:4px 8px;font-size:11.5px;border-radius:6px;border:1px solid #b9c8cf;background:#fff;color:#14242e;cursor:pointer;font-weight:700}
+#dgFoot button.p{background:#0f3460;color:#fff;border-color:#0f3460}
+#dgStep{font-size:11px;color:#52606d;font-weight:700}
+#docGuide.min #dgBody,#docGuide.min #dgFoot{display:none}
+#docGuide.min{width:220px}
+</style>
+
+<style>
+#ma{position:fixed;inset:0;z-index:22;background:#44525c;overflow:auto;padding-top:env(safe-area-inset-top,0px)}
+#mabar{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:var(--panel);padding:6px 12px;border-bottom:2px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#masheet{width:794px;margin:16px auto;outline:none}
+.mpage{font-family:Arial,Helvetica,sans-serif;position:relative;width:794px;min-height:1122px;background:#fff;color:#16222b;padding:0 40px 36px;margin-bottom:18px;font-size:12.5px;line-height:1.48;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.mpage h2.mtitle{font-size:13.5px;margin:14px 0 6px;padding:5px 10px;color:#fff;background:var(--ma);border-left:6px solid var(--mb);text-transform:uppercase;letter-spacing:.4px}
+.mpage h3{font-size:12.8px;margin:10px 0 4px;padding:3px 8px;color:var(--ma);background:var(--ms);border-left:5px solid var(--mb)}
+.mpage p{margin:4px 0 6px}
+.mpage ul,.mpage ol{margin:4px 0 6px;padding-left:20px}
+.mpage table{border-collapse:collapse;width:100%;margin:6px 0 8px;font-size:12px}
+.mpage td,.mpage th{border:1px solid #95a5b0;padding:5px 7px;vertical-align:top}
+.mpage th{background:var(--ms);color:var(--ma);font-weight:700;text-align:left}
+.mpage canvas{width:100%;border:2px solid var(--ms);border-radius:8px;margin:6px 0;background:#fff}
+.mhd{margin:0 -40px 14px;padding:22px 40px 18px;background:var(--ma);color:#fff;border-bottom:8px solid var(--mb);position:relative}
+.mhd .msub{font-size:11.5px;letter-spacing:.8px;text-transform:uppercase;opacity:.92;margin-bottom:4px;font-weight:700}
+.mhd b{display:block;font-size:21px;line-height:1.25}
+.mhd .mtag{display:inline-block;margin-top:8px;padding:3px 10px;background:var(--mb);color:#14242e;border-radius:999px;font-size:11px;font-weight:700}
+.mline{border-bottom:1px dotted #667;height:24px}
+.mbadge{display:inline-block;padding:2px 8px;border-radius:4px;background:var(--ms);color:var(--ma);font-weight:700;font-size:11px;margin-right:4px;border:1px solid var(--mb)}
+.mft{position:absolute;bottom:10px;left:40px;right:40px;border-top:1px solid #cbd5dc;padding-top:4px;font-size:10.5px;color:#52606d;display:flex;justify-content:space-between}
+/* Template 1: Biru Teknik Listrik (SMK TITL) */
+.mt1{--ma:#0f3460;--mb:#f2a900;--ms:#e8f1fa}
+.mt1 .mhd{background:linear-gradient(135deg,#0f3460 68%,#1a508b 100%)}
+.mt1 .mhd:after{content:"";position:absolute;right:24px;top:16px;width:62px;height:62px;border-radius:50%;border:4px solid rgba(242,169,0,.85);background:radial-gradient(circle,rgba(242,169,0,.28) 0%,transparent 70%)}
+.mt1 .mpage{border-top:5px solid #f2a900}
+/* Template 2: Hijau Energi & K3 */
+.mt2{--ma:#0f5c47;--mb:#8fd14f;--ms:#e8f6ee}
+.mt2 .mpage{padding-left:58px}
+.mt2 .mpage:before{content:"";position:absolute;left:0;top:0;bottom:0;width:18px;background:#0f5c47;border-right:6px solid #8fd14f}
+.mt2 .mhd{margin:16px -40px 14px -18px;border-radius:0 0 0 28px;background:linear-gradient(125deg,#0f5c47 65%,#198754 100%)}
+.mt2 .mhd .mtag{background:#8fd14f;color:#0b2e23}
+/* Template 3: Oranye Vokasi TITL */
+.mt3{--ma:#c44900;--mb:#1f2933;--ms:#fff1e4}
+.mt3 .mhd{padding-right:128px;border-radius:0 0 48px 0;background:linear-gradient(135deg,#c44900 65%,#e06a1b 100%)}
+.mt3 .mhd:after{content:"";position:absolute;right:26px;top:18px;width:54px;height:54px;border-radius:50%;background:#ffc15e;border:11px solid #1f2933}
+.mt3 .mhd .mtag{background:#1f2933;color:#ffc15e}
+.mt3 h2.mtitle{border-left-color:#c44900;background:#1f2933}
+</style>
+<style>
+#js{position:fixed;inset:0;z-index:20;background:#55646d;overflow:auto;padding-top:env(safe-area-inset-top,0px)}
+#jsbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--panel);padding:4px 10px}
+#sheet{width:794px;margin:12px auto}
+.page{font-family:Arial,Helvetica,sans-serif;position:relative;width:794px;min-height:1122px;background:#fff;color:#16222b;padding:0 42px 30px;margin-bottom:14px;font-size:13px;line-height:1.45;overflow:hidden}
+.page h3{font-size:14px;margin:14px 0 6px;padding:4px 10px;color:var(--a);background:var(--s);border-left:6px solid var(--b)}
+.page ol{margin:4px 0;padding-left:20px}.page td,.page th{border:1px solid #9aabb5;padding:4px 7px}.page th{background:var(--s)}
+.page canvas{width:100%;border:2px solid var(--s);border-radius:8px}
+.hd{margin:0 -42px 14px;padding:22px 42px;background:var(--a);color:#fff;border-bottom:8px solid var(--b);position:relative}
+.hd b{display:block;font-size:24px;line-height:1.25}.line{border-bottom:1px dotted #667;height:26px}
+.t1{--a:#123c69;--b:#f2b134;--s:#e5eef8}
+.t2{--a:#14664f;--b:#9ad14b;--s:#e6f4ea}.t2 .page{padding-left:62px}.t2 .page:before{content:"";position:absolute;left:0;top:0;bottom:0;width:20px;background:#14664f;border-right:7px solid #9ad14b}.t2 .hd{margin:20px 0 14px;border-radius:0 34px 0 34px}
+.t3{--a:#c2500f;--b:#24303f;--s:#fff0df}.t3 .hd{padding-right:150px;border-radius:0 0 60px 0}.t3 .hd:after{content:"";position:absolute;right:28px;top:18px;width:54px;height:54px;border-radius:50%;background:#ffc15e;border:12px solid #24303f}
+</style>
+<style>
+#pad{width:100%;max-height:75vh;background:#fff;border:2px solid var(--line);border-radius:14px;touch-action:none;display:block}
+#bsel input{width:110px}select{font:inherit;padding:7px;border-radius:8px;background:var(--panel);color:var(--ink)}.glow{animation:gl .35s infinite alternate}@keyframes gl{from{opacity:.35}to{opacity:1}}#bsel{align-items:center;min-height:44px}
+#b3d{position:fixed;inset:0;z-index:15;background:linear-gradient(#bcd9e6 65%,#8d6239 65%);touch-action:none}
+#b3bar,#b3msg{position:relative;z-index:2;margin:8px;padding-top:env(safe-area-inset-top,0px)}#b3msg{display:inline-block;background:var(--panel);padding:2px 8px;border-radius:6px}
+</style>
+<style>#guru3{position:fixed;inset:0;z-index:16;overflow:auto;background:var(--bg);padding-top:env(safe-area-inset-top,0px)}.gwrap{max-width:900px;margin:auto;padding:8px}.gwrap p{margin:2px 0}.gtop{display:grid;grid-template-columns:1fr 2.2fr;gap:8px}#gguru{width:100%;height:100%;min-height:160px;background:linear-gradient(#bcd9e6 80%,#8a9ea6 80%);border-radius:12px}#gcirc{width:100%;background:#fff;border-radius:12px}#gboard{width:100%;margin-top:8px;border:6px solid #7b8a92;border-radius:10px;background:#fff}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style>
+</head><body><main>
+<h1>Lab AR: Rangkaian Listrik DC</h1>
+<nav class="row" id="nav"><button id="nB" class="p">Rancang Rangkaian</button><button id="nL">Pelajaran Arus Loop</button><button id="nM">Materi Dasar</button><button id="nA">Analisis &amp; Teorema</button></nav>
+<section id="bld">
+<div class="row"><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button></div>
+<div class="box"><b>Proyek rancangan</b><div class="row"><input id="pname" style="width:200px" maxlength="40" placeholder="Nama proyek" aria-label="Nama proyek"><button id="psave" class="p">Simpan</button></div><div class="row"><select id="plist" aria-label="Proyek tersimpan"></select><button id="popen">Buka</button><button id="pdel">Hapus proyek</button></div><div class="row"><button id="pexp">Unduh file proyek</button><button id="pimp">Buka file proyek</button><input id="pfile" type="file" accept=".json,application/json" hidden></div><p id="pmsg" aria-live="polite">Proyek tersimpan di browser perangkat ini. Unduh file proyek untuk cadangan atau pindah perangkat.</p></div>
+<div class="row"><button data-add="V">+ Baterai</button><button data-add="R">+ Resistor</button><button data-add="S">+ Saklar</button><button data-add="F">+ Fuse</button><button data-add="L">+ Lampu Pijar</button><button data-add="A">+ Amperemeter</button><button data-add="M">+ Voltmeter</button></div>
+<div class="row"><button data-add="P">+ Potensiometer</button><button data-add="E">+ LED</button><button data-add="D">+ Dioda</button><button data-add="K">+ Kapasitor</button><button data-add="G">+ Motor DC</button></div>
+<div class="row">Contoh komponen: <button data-ex="xled">LED</button><button data-ex="xdio">Dioda</button><button data-ex="xkap">Kapasitor</button><button data-ex="xmot">Motor DC mandiri</button><button data-ex="xledpot">Potensiometer + LED</button></div>
+<div class="row">Jenis resistor: <button data-r="ax" class="p">Aksial (gelang warna)</button><button data-r="cer">Keramik / Kapur</button></div>
+<div class="row">Contoh: <button data-ex="seri">Seri</button><button data-ex="par">Paralel</button><button data-ex="gab">Gabungan</button><button data-ex="bs">Baterai seri</button><button data-ex="bp">Baterai paralel</button><button data-ex="bg">Baterai seri-paralel</button><button data-ex="l1">1 Lampu</button><button data-ex="ls">Lampu seri</button><button data-ex="lp">Lampu paralel</button><button id="bclr">Kosongkan</button></div>
+<div class="row"><button id="tdir">Arah arus: tampil</button><button id="tloop">Arus loop: tampil</button></div>
+<div class="row">Uji over current: <button id="vdn">Baterai −3 V</button><button id="vup">Baterai +3 V</button><button id="bfix">Ganti komponen rusak</button></div>
+<div class="row">Mode: <button data-mode="normal" class="p">Normal</button><button data-mode="tebak">Tebak Hasil</button></div>
+<svg id="pad" viewBox="0 0 600 480" role="application" aria-label="Papan rancang rangkaian"></svg>
+<p id="bhint" aria-live="polite"></p>
+<div class="row" id="bsel"></div>
+<div class="row"><button id="b3" class="p">Lihat 3D AR</button><button id="bjob" class="p">Buat Jobsheet</button><button id="bmod" class="p">Buat Modul Ajar</button><button id="bguru" class="p">Asisten Kartun Menjelaskan</button></div>
+<div class="box" id="bout"></div>
+<div class="box"><h2>Tantangan</h2><p id="chstar"></p><div class="row"><select id="chsel" aria-label="Pilih tantangan"></select><button id="chgo" class="p">Mulai tantangan</button><button id="chcheck">Periksa</button><button id="chhint">Petunjuk</button></div><p id="chmsg" aria-live="polite">Memulai tantangan akan mengganti isi papan. Tekan Undo untuk mengembalikan.</p></div>
+<div class="box"><h2>Kuis</h2><button id="kstart" class="p">Mulai kuis (10 soal)</button><div id="kbox" aria-live="polite"></div></div>
+</section>
+<section id="mat" hidden><div class="row"><button data-top="ohm">Hukum Ohm</button><button data-top="kir">Hukum Kirchhoff</button><button data-top="vd">Pembagi Tegangan</button><button data-top="id">Pembagi Arus</button></div><div class="box" id="mbody"></div></section>
+<section id="ana" hidden><div class="box"><div class="row"><label>V1 (V)<input type="number" step="any" id="a_V1" value="12"></label><label>V2 (V)<input type="number" step="any" id="a_V2" value="6"></label><label>R1 (Ω)<input type="number" step="any" id="a_R1" value="100"></label><label>R2 beban (Ω)<input type="number" step="any" id="a_R2" value="200"></label><label>R3 (Ω)<input type="number" step="any" id="a_R3" value="100"></label></div><canvas id="acv" style="width:100%;max-width:620px;border-radius:10px" aria-label="Skema rangkaian dua sumber"></canvas><div class="row"><button data-am="loop">Arus Loop</button><button data-am="simpul">Tegangan Simpul</button><button data-am="super">Superposisi</button><button data-am="thev">Thevenin &amp; Norton</button><button data-am="mpt">Transfer Daya Maks.</button><button data-am="resip">Resiprositas</button></div><button id="atry">Coba di papan rancang dan 3D AR</button></div><div class="box" id="aout"></div></section>
+<div id="guru3" hidden><div class="gwrap"><div class="row"><button id="gprev">Sebelumnya</button><button id="gplay" class="p">Jeda</button><button id="gnext">Berikutnya</button><button id="gsnd">Suara: nyala</button><button id="gclose">Tutup</button></div><p id="gstat"></p><div class="gtop"><canvas id="gguru" aria-label="Asisten kartun"></canvas><canvas id="gcirc" width="1200" height="960" aria-label="Gambar rangkaian"></canvas></div><canvas id="gboard" width="1000" height="640" aria-label="Whiteboard"></canvas><p id="gtext" class="sr" aria-live="polite"></p></div></div>
+<div id="b3d" hidden><video id="bvid" playsinline muted></video><div class="row" id="b3bar"><button id="bcam" class="p">Aktifkan kamera</button><button id="bsw">Saklar ON/OFF</button><button id="v3dn">−3 V</button><button id="v3up">+3 V</button><button id="v3fix">Ganti rusak</button><button id="t3dir">Arah arus</button><button id="t3loop">Arus loop</button><button id="t3res">Aksial / Keramik</button><button id="t3pm">↺ Putar −</button><button id="t3pp">↻ Putar +</button><button id="bback">Kembali</button></div><p id="b3msg" aria-live="polite">Seret kenop 3D untuk mengatur 0–100% · Pin 1 kiri GND (−) · Pin 2 tengah Wiper · Pin 3 kanan VCC (+).</p></div>
+<div id="lesson">
+<div class="row">Jenis resistor: <button data-r="ax" class="p">Aksial (gelang warna)</button><button data-r="cer">Keramik / Kapur</button></div>
+<div id="stage"><video id="vid" playsinline muted></video></div>
+<div class="row"><button id="prev">Sebelumnya</button><button id="play" class="p">Mulai penjelasan</button><button id="next">Berikutnya</button><button id="snd">Suara: nyala</button></div>
+<div class="row"><button data-v="all">Lihat semua</button><button data-v="board">Lihat papan</button><button data-v="circ">Lihat rangkaian</button><button id="lab3d" class="p">Lihat 3D AR</button><button id="ar" hidden>Nyalakan kamera AR</button></div>
+<div id="tools" hidden><div class="row"><button id="sw" class="p">Saklar: ON</button><button id="anim">Animasi loop: nyala</button><button id="jsopen">Buka Jobsheet</button><button id="modopen">Buka Modul Ajar</button></div><div class="row">Voltmeter: <button data-m="Sumber">Sumber</button><button data-m="Saklar">Saklar</button><button data-m="R1">R1</button><button data-m="R2">R2</button><button data-m="R3">R3</button><button data-m="R4">R4</button></div><p id="read" aria-live="polite"></p></div>
+<p id="msg" aria-live="polite">Seret untuk memutar, cubit atau gulir untuk memperbesar.</p>
+<div class="box" id="app" hidden></div>
+<div class="box"><h2>Input data</h2><div class="row">
+<label>V (volt)<input id="V" type="number" value="12"></label>
+<label>R1 (Ω)<input id="R1" type="number" value="2"></label>
+<label>R2 (Ω)<input id="R2" type="number" value="6"></label>
+<label>R3 (Ω)<input id="R3" type="number" value="1"></label>
+<label>R4 (Ω)<input id="R4" type="number" value="5"></label></div>
+<button id="go" class="p">Hitung ulang</button>
+<p>Susunan: R1 seri dengan sumber. R2 paralel dengan cabang R3 seri R4.</p></div>
+<div class="box" id="res"></div>
+<div class="box"><h2>Catatan langkah lengkap</h2><div id="notes"></div></div>
+</div>
+</main>
+<div id="js" hidden><div id="jsbar"><div class="row">Template: <button data-t="t1">Biru Teknik</button><button data-t="t2">Hijau Lab</button><button data-t="t3">Oranye Vokasi</button></div>
+<div class="row"><button id="jsdone" class="p">Selesai edit, simpan PDF</button><button id="jsclose">Tutup</button></div>
+<div class="row" id="jsask" hidden><b>Apakah editing sudah selesai?</b><button id="jsyes" class="p">Ya, simpan PDF</button><button id="jsno">Belum, lanjut edit</button></div>
+<p id="jsmsg" aria-live="polite">Ketuk teks mana pun pada lembar untuk mengubahnya, pilih template, lalu simpan.</p></div>
+<div id="sheet" class="t1" contenteditable="true"></div></div>
+<div id="ma" hidden>
+  <div id="mabar">
+    <div class="row">
+      <b>Desain Template Modul Ajar:</b>
+      <button data-mt="mt1" class="p">Biru Teknik Listrik</button>
+      <button data-mt="mt2">Hijau Energi &amp; K3</button>
+      <button data-mt="mt3">Oranye Vokasi TITL</button>
+    </div>
+    <div class="row">
+      <button id="madonePdf" class="p">Selesai edit, simpan PDF</button>
+      <button id="madoneDoc" class="p">Selesai edit, simpan Word (.doc)</button>
+      <button id="maclose">Tutup</button>
+    </div>
+    <div class="row" id="maask" hidden>
+      <b id="maasktxt">Apakah editing sudah selesai?</b>
+      <button id="mayes" class="p">Ya, simpan sekarang</button>
+      <button id="mano">Belum, lanjut edit</button>
+    </div>
+    <p id="mamsg" aria-live="polite" style="margin:2px 0;font-size:.88rem">Ketuk teks mana pun pada Modul Ajar untuk mengedit sebelum menyimpan. Pilih salah satu dari 3 desain template SMK TITL, lalu simpan sebagai PDF atau Word.</p>
+  </div>
+  <div id="masheet" class="mt1" contenteditable="true"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const f=n=>n.toLocaleString('id-ID',{maximumFractionDigits:3});
+let S,steps=[],cur=0,chars=0,playing=false,sound=true,talking=false,wait=0,token=0;
+
+function solve(){
+ const v={};for(const k of ['V','R1','R2','R3','R4']){v[k]=parseFloat($(k).value);if(!(v[k]>0&&isFinite(v[k]))){$('msg').textContent=k+' harus berupa angka lebih besar dari 0.';return false}}
+ const {V,R1,R2,R3,R4}=v,a=R1+R2,d=R2+R3+R4,D=a*d-R2*R2,D1=V*d,D2=V*R2;
+ const k=d/R2,y=V/(a*k-R2),x=k*y,I1=D1/D,I2=D2/D,Ip=I1-I2,e2=R2*V/(a*d-R2*R2),e1=V*d/(a*d-R2*R2);
+ S={V,R1,R2,R3,R4,I1,I2,Ip,U1:I1*R1,U2:Ip*R2,U3:I2*R3,U4:I2*R4};
+ const u=S;
+ steps=[
+ ['1. Menentukan jumlah loop',['Jumlah Loop = (Branch − Node) + 1','Branch = banyak komponen: V, R1, R2, R3, R4 = 5','Node = titik simpul: A, B, C, D = 4','A: V-R1,  B: R1-R2-R3','C: R3-R4,  D: V-R2-R4','Jumlah Loop = (5 − 4) + 1 = 2 loop','Jadi dibuat 2 arus loop: I1 dan I2.'],'Langkah pertama, tentukan banyaknya arus loop. Rumusnya, jumlah loop sama dengan branch dikurangi node, lalu ditambah satu. Branch adalah banyak komponen, yaitu sumber tegangan dan empat resistor, jadi lima. Node adalah titik simpul, yaitu A, B, C, dan D, jadi empat. Maka jumlah loop sama dengan lima dikurangi empat, ditambah satu, hasilnya dua loop.'],
+ ['2. Konsep arus loop',['Loop = jalur arus yang tertutup.','Beri arus I1 (loop kiri) dan I2 (loop kanan),','dalam contoh ini kedua arus Loop','dibuat searah jarum jam.','Hukum Kirchhoff tegangan (KVL):','jumlah tegangan jatuh = tegangan sumber.','R2 dipakai bersama, arusnya I1 − I2.'],'Halo! Kita belajar metode arus loop. Buat dua arus putar, lalu gunakan hukum Kirchhoff tegangan pada setiap loop. Resistor R2 dilewati kedua arus yang berlawanan arah.'],
+ ['3. Diketahui dan ditanya',['Diketahui:','V = '+f(V)+' V,  R1 = '+f(R1)+' Ω,  R2 = '+f(R2)+' Ω','R3 = '+f(R3)+' Ω,  R4 = '+f(R4)+' Ω','Ditanya:','Arus total, arus tiap cabang paralel,','dan tegangan tiap cabang serta resistor.']],
+ ['4. Susun persamaan',['Loop 1: R1·I1 + R2(I1 − I2) = V','(R1+R2)I1 − R2·I2 = V',f(a)+' I1 − '+f(R2)+' I2 = '+f(V)+'   ... (1)','Loop 2: R2(I2 − I1) + R3·I2 + R4·I2 = 0','−'+f(R2)+' I1 + '+f(d)+' I2 = 0   ... (2)']],
+ ['5. Cara SPL (substitusi)',['Dari (2): '+f(R2)+' I1 = '+f(d)+' I2','I1 = '+f(k)+' I2','Masukkan ke (1):',f(a)+'('+f(k)+' I2) − '+f(R2)+' I2 = '+f(V),f(a*k-R2)+' I2 = '+f(V),'I2 = '+f(y)+' A','I1 = '+f(k)+' × '+f(y)+' = '+f(x)+' A']],
+ ['6. SPL eliminasi: mencari I2',['(1) '+f(a)+' I1 − '+f(R2)+' I2 = '+f(V)+'   dikali '+f(R2),'(2) −'+f(R2)+' I1 + '+f(d)+' I2 = 0   dikali '+f(a),f(a*R2)+' I1 − '+f(R2*R2)+' I2 = '+f(V*R2),'−'+f(a*R2)+' I1 + '+f(a*d)+' I2 = 0','Jumlahkan, I1 hilang:',f(a*d-R2*R2)+' I2 = '+f(V*R2),'I2 = '+f(e2)+' A'],'Sekarang metode eliminasi. Tujuannya menghilangkan satu variabel. Untuk menghilangkan I satu, kalikan persamaan satu dengan '+f(R2)+', dan persamaan dua dengan '+f(a)+', sehingga angka di depan I satu sama besar tetapi berlawanan tanda. Jumlahkan kedua persamaan, maka I satu hilang. Hasilnya I dua sama dengan '+f(e2)+' ampere.'],
+ ['7. SPL eliminasi: mencari I1',['(1) dikali '+f(d)+',  (2) dikali '+f(R2),f(a*d)+' I1 − '+f(R2*d)+' I2 = '+f(V*d),'−'+f(R2*R2)+' I1 + '+f(R2*d)+' I2 = 0','Jumlahkan, I2 hilang:',f(a*d-R2*R2)+' I1 = '+f(V*d),'I1 = '+f(e1)+' A'],'Berikutnya hilangkan I dua. Kalikan persamaan satu dengan '+f(d)+', dan persamaan dua dengan '+f(R2)+'. Jumlahkan, maka I dua hilang. Hasilnya I satu sama dengan '+f(e1)+' ampere.'],
+ ['8. Cara determinan matriks',['[ '+f(a)+'   −'+f(R2)+' ] [I1] = [ '+f(V)+' ]','[ −'+f(R2)+'   '+f(d)+' ] [I2]    [ 0 ]','D = ('+f(a)+'×'+f(d)+') − ('+f(R2)+'×'+f(R2)+') = '+f(D),'D1 = ('+f(V)+'×'+f(d)+') − (−'+f(R2)+'×0) = '+f(D1),'D2 = ('+f(a)+'×0) − (−'+f(R2)+'×'+f(V)+') = '+f(D2),'I1 = D1/D = '+f(I1)+' A','I2 = D2/D = '+f(I2)+' A'],'Sekarang cara matriks. Determinan utama D sama dengan '+f(D)+'. Determinan D satu sama dengan '+f(D1)+', dan D dua sama dengan '+f(D2)+'. Maka I satu sama dengan D satu dibagi D, yaitu '+f(I1)+' ampere. I dua sama dengan D dua dibagi D, yaitu '+f(I2)+' ampere.'],
+ ['9. Arus dan tegangan cabang',['Arus total = I1 = '+f(I1)+' A','Cabang R2: I1 − I2 = '+f(Ip)+' A','Cabang R3-R4: I2 = '+f(I2)+' A','Tegangan R1 = I1×R1 = '+f(u.U1)+' V','Tegangan paralel = '+f(Ip)+'×'+f(R2)+' = '+f(u.U2)+' V','Tegangan R3 = '+f(u.U3)+' V,  R4 = '+f(u.U4)+' V']],
+ ['10. Bandingkan dan periksa',['Substitusi:  I1 = '+f(x)+' A, I2 = '+f(y)+' A','Eliminasi:   I1 = '+f(e1)+' A, I2 = '+f(e2)+' A','Determinan: I1 = '+f(I1)+' A, I2 = '+f(I2)+' A',Math.abs(x-I1)+Math.abs(y-I2)+Math.abs(e1-I1)+Math.abs(e2-I2)<1e-9*(1+I1)?'Hasil ketiga cara SAMA.':'Hasil berbeda, periksa data.','Cek KVL: '+f(u.U1)+' + '+f(u.U2)+' = '+f(V)+' V','Cek cabang: '+f(u.U3)+' + '+f(u.U4)+' = '+f(u.U2)+' V','SPL: mudah diikuti. Matriks: cepat.']],
+ ['11. Hasil akhir dan penerapan',['I total = '+f(I1)+' A','I(R2) = '+f(Ip)+' A,  I(R3-R4) = '+f(I2)+' A','Tegangan paralel = '+f(u.U2)+' V','Daya sumber P = V×I = '+f(V*I1)+' W','Penerapan: rangkaian lampu kendaraan,','panel kontrol, dan pembagi tegangan.']]
+ ];
+ $('res').innerHTML='<h2>Hasil dan perbandingan</h2><table><tr><th>Besaran</th><th>Substitusi</th><th>Eliminasi</th><th>Determinan</th></tr>'+
+ [['I1 (arus total)',x,I1,'A'],['I2 (cabang R3-R4)',y,I2,'A'],['Arus R2',x-y,Ip,'A'],['Tegangan R1',x*R1,u.U1,'V'],['Tegangan paralel',(x-y)*R2,u.U2,'V'],['Tegangan R3',y*R3,u.U3,'V'],['Tegangan R4',y*R4,u.U4,'V']].map((r,i)=>`<tr><td>${r[0]}</td><td>${f(r[1])} ${r[3]}</td><td>${f([e1,e2,e1-e2,e1*R1,(e1-e2)*R2,e2*R3,e2*R4][i])} ${r[3]}</td><td>${f(r[2])} ${r[3]}</td></tr>`).join('')+'</table>';
+ $('notes').innerHTML=steps.map(s=>`<b>${s[0]}</b><pre>${s[1].join('\n')}</pre>`).join('');
+ labels();labUpdate();return true}
+
+// 3D
+const stage=$('stage'),R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.domElement.className='gl';stage.appendChild(R.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,200),world=new THREE.Group();scene.add(world);
+scene.add(new THREE.HemisphereLight(0xffffff,0x556677,.85));const dl=new THREE.DirectionalLight(0xffffff,.5);dl.position.set(3,6,8);scene.add(dl);
+const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.6});
+function add(g,c,x,y,z,p=world){const m=new THREE.Mesh(g,mat(c));m.position.set(x,y,z);p.add(m);return m}
+const box=(w,h,d,c,x,y,z,p)=>add(new THREE.BoxGeometry(w,h,d),c,x,y,z,p);
+const ball=(r,c,x,y,z,p)=>add(new THREE.SphereGeometry(r,20,16),c,x,y,z,p);
+const rod=(r,h,c,x,y,z,p)=>add(new THREE.CylinderGeometry(r,r,h,16),c,x,y,z,p);
+const T=-.9,B=-3.5;
+[[0,T,6],[0,B,6]].forEach(a=>box(a[2],.08,.08,0xb8651f,a[0],a[1],0));
+[-3,0,3].forEach(x=>{box(.08,T-B,.08,0xb8651f,x,(T+B)/2,0);ball(.12,0x222222,x,T,0);ball(.12,0x222222,x,B,0)});
+// kode warna 4 gelang: nilai pas 2 angka dipakai apa adanya, selain itu nilai standar E24 terdekat
+function bands(v){const N=['hitam','coklat','merah','jingga','kuning','hijau','biru','ungu','abu-abu','putih'],H=[0x111111,0x7b3f12,0xe01b1b,0xff7a00,0xffe000,0x1a9c3c,0x1f5fe0,0x8b2fc9,0x8a8a8a,0xffffff];
+const x=Math.min(99e9,Math.max(.1,v));let e=Math.floor(Math.log10(x))-1,d=x/10**e;
+if(Math.abs(d-Math.round(d))>1e-6)d=[10,11,12,13,15,16,18,20,22,24,27,30,33,36,39,43,47,51,56,62,68,75,82,91,100].reduce((a,b)=>Math.abs(Math.log(b/d))<Math.abs(Math.log(a/d))?b:a);
+d=Math.round(d);if(d>=100){d=10;e++}
+const a=Math.floor(d/10),b=d%10,m=e===-1?['emas',0xd4a514]:e===-2?['perak',0xc8ced3]:[N[e],H[e]],near=d*10**e;
+return{hex:[H[a],H[b],m[1],0xd4a514],text:[N[a],N[b],m[0],'emas'].join(', ')+(Math.abs(near-v)>v*1e-6?' (mendekati '+f(+near.toPrecision(2))+' Ω)':'')}}
+const paint=(set,v)=>bands(v).hex.forEach((c,i)=>set[i].material.color.setHex(c)),bandSets=[];
+// jenis resistor: 'ax' aksial bergelang, 'cer' keramik/kapur
+let resType='ax';const resG=[],labCer=[];
+const cerWatt=p=>[5,10,15,20,25,50].find(w=>w>=2*p)||50;
+const cerMark=(w,v)=>w+'W '+(v>=1000?f(v/1000)+'kΩ':f(v)+'Ω')+'J';
+function ceramic(parent){const g=new THREE.Group();parent.add(g);const body=box(1,.46,.36,0xf1efe6,0,0,0,g);rod(.035,1.35,0xaab2b8,0,0,0,g).rotation.z=Math.PI/2;
+const o=tex(256,116),pl=new THREE.Mesh(new THREE.PlaneGeometry(.94,.42),new THREE.MeshBasicMaterial({map:o.t,transparent:true}));pl.position.z=.186;g.add(pl);
+g.userData={body,set(w,v){const c=o.g;c.clearRect(0,0,256,116);c.fillStyle='#22282c';c.textAlign='center';c.font='bold 48px sans-serif';c.fillText(w+'W',128,48);c.fillText(cerMark(w,v).slice((w+'W ').length),128,101,250);o.t.needsUpdate=true;g.scale.setScalar(.92+.3*Math.log10(w/5))}};return g}
+function resistor(x,y,h){const g=new THREE.Group();g.position.set(x,y,0);if(h)g.rotation.z=-Math.PI/2;world.add(g);rod(.22,1,0xe3c48f,0,0,0,g);bandSets.push([-.3,-.14,.02,.33].map(o=>rod(.232,.09,0x888888,0,h?o:-o,0,g)));const k=ceramic(g);k.rotation.z=Math.PI/2;k.visible=false;resG.push([g,k])}
+resistor(-1.5,T,1);resistor(0,-2.2);resistor(1.5,T,1);resistor(3,-2.2);
+rod(.34,1,0x1d5fd1,-3,-2.2,0);rod(.14,.2,0xc62828,-3,-1.6,0);
+function tex(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;return{c,g:c.getContext('2d'),t}}
+const tags=[[-3.85,-2.2],[-1.5,-.4],[.85,-2.2],[1.5,-.4],[3.9,-2.2],[-1.5,-2.2],[1.5,-2.2]].map(p=>{const o=tex(256,96),s=new THREE.Sprite(new THREE.SpriteMaterial({map:o.t,depthTest:false}));s.position.set(p[0],p[1],.4);s.scale.set(1.3,.49,1);world.add(s);return o});
+function labels(){[S.R1,S.R2,S.R3,S.R4].forEach((v,i)=>paint(bandSets[i],v));[['V = '+f(S.V)+' V'],['R1 = '+f(S.R1)+' Ω'],['R2 = '+f(S.R2)+' Ω'],['R3 = '+f(S.R3)+' Ω'],['R4 = '+f(S.R4)+' Ω'],['I1 ↻ '+f(S.I1)+' A'],['I2 ↻ '+f(S.I2)+' A']].forEach((t,i)=>{const o=tags[i],g=o.g;g.clearRect(0,0,256,96);g.fillStyle=i>4?'#ffe27a':'#fff';g.fillRect(4,12,248,72);g.fillStyle='#14242e';g.font='bold 36px sans-serif';g.textAlign='center';g.fillText(t[0],128,61,236);o.t.needsUpdate=true})}
+// elektron: tiap jalur berupa titik-titik, laju sebanding arus
+const paths=[{k:'I1',p:[[0,B],[-3,B],[-3,T],[0,T]]},{k:'Ip',p:[[0,T],[0,B]]},{k:'I2',p:[[0,T],[3,T],[3,B],[0,B]]}].map(o=>{o.len=o.p.slice(1).reduce((s,q,i)=>s+Math.hypot(q[0]-o.p[i][0],q[1]-o.p[i][1]),0);o.d=[];o.s=0;for(let i=0;i<Math.round(o.len*1.5);i++)o.d.push(ball(.085,0xffd400,0,0,.14));return o});
+function at(o,s){for(let i=1;i<o.p.length;i++){const a=o.p[i-1],b=o.p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(s<=l)return[a[0]+(b[0]-a[0])*s/l,a[1]+(b[1]-a[1])*s/l];s-=l}return o.p[0]}
+// panah loop searah jarum jam
+const loops=[[-1.5,0xe53935,'I1'],[1.5,0x1d5fd1,'I2']].map(([x,c,k])=>{const g=new THREE.Group();g.position.set(x,-2.2,.15);world.add(g);const r=.88,a=Math.PI*.4;add(new THREE.TorusGeometry(r,.06,10,64,Math.PI*1.65),c,0,0,0,g).rotation.z=a;add(new THREE.ConeGeometry(.2,.42,18),c,r*Math.cos(a),r*Math.sin(a),0,g).rotation.z=a+Math.PI;return{g,k}});
+// label titik simpul
+[['A',-3.35,-.6],['B',0,-.5],['C',3.35,-.6],['D',0,-3.95]].forEach(([n,x,y])=>{const o=tex(96,96),g=o.g;g.fillStyle='#14242e';g.beginPath();g.arc(48,48,42,0,7);g.fill();g.fillStyle='#ffe27a';g.font='bold 56px sans-serif';g.textAlign='center';g.fillText(n,48,68);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:o.t,depthTest:false}));s.position.set(x,y,.4);s.scale.set(.5,.5,1);world.add(s)});
+// whiteboard
+const wb=tex(1024,640);box(6.6,4.2,.12,0x7b8a92,.3,2.15,-.25);
+const bm=new THREE.Mesh(new THREE.PlaneGeometry(6.4,4),new THREE.MeshBasicMaterial({map:wb.t}));bm.position.set(.3,2.15,-.17);world.add(bm);
+let tip=[0,0];
+function draw(){const g=wb.g,s=steps[cur];g.fillStyle='#fdfefe';g.fillRect(0,0,1024,640);let n=Math.floor(chars);[s[0],...s[1]].forEach((t,i)=>{if(n<=0)return;const q=t.slice(0,n);n-=t.length;g.font=(i?'42px':'bold 52px')+" 'Patrick Hand',cursive";g.fillStyle=i?'#14242e':'#1d5fd1';const y=i?92+i*72:72;g.fillText(q,36,y,950);tip=[Math.min(950,g.measureText(q).width),y]});wb.t.needsUpdate=true}
+// asisten kartun
+const guru=new THREE.Group();guru.position.set(-3.9,0,.2);world.add(guru);
+add(new THREE.CylinderGeometry(.42,.62,1.5,20),0x1f8a70,0,1,0,guru);
+[-.25,.25].forEach(x=>{rod(.15,.8,0x2b3a55,x,0,0,guru);box(.34,.18,.55,0x222222,x,-.45,.1,guru)});
+const head=new THREE.Group();head.position.y=2.4;guru.add(head);
+ball(.68,0xf2b98a,0,0,0,head);ball(.71,0x2a1a12,0,.17,-.15,head);
+const eyes=[-.23,.23].map(x=>{const e=ball(.14,0xffffff,x,.06,.6,head);ball(.07,0x111111,0,0,.11,e);const r=add(new THREE.TorusGeometry(.19,.025,8,24),0x333333,x,.06,.72,head);return e});
+const mouth=ball(.13,0x8e2430,0,-.3,.61,head);mouth.scale.set(1.3,.25,.4);
+function arm(x){const g=new THREE.Group();g.position.set(x,1.55,0);guru.add(g);rod(.12,1,0x1f8a70,0,-.5,0,g);ball(.16,0xf2b98a,0,-1.05,0,g);return g}
+const armL=arm(-.55),armR=arm(.55);armL.rotation.z=-.25;box(.1,.4,.1,0xc62828,0,-1.25,.1,armR);
+// kamera pandang
+const views={all:[-.45,.3,5,4.5],board:[.3,2.15,3.35,2.15],circ:[0,-2.1,4.6,1.9]};
+let view='all',zoom=1,rx=0,ry=0;const look=new THREE.Vector3(-.45,.3,0);
+function size(){R.setSize(stage.clientWidth,stage.clientHeight,false);cam.aspect=stage.clientWidth/stage.clientHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+const pts=new Map();let pinch=0;
+stage.onpointerdown=e=>{pts.set(e.pointerId,e);stage.setPointerCapture(e.pointerId);pinch=0};
+stage.onpointerup=stage.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0};
+stage.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;pts.set(e.pointerId,e);if(pts.size>1){const [a,b]=[...pts.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pinch)zoom=Math.max(.5,Math.min(2.5,zoom*pinch/d));pinch=d}else{ry=Math.max(-.8,Math.min(.8,ry+(e.clientX-o.clientX)*.006));rx=Math.max(-.4,Math.min(.4,rx+(e.clientY-o.clientY)*.004))}};
+stage.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.5,Math.min(2.5,zoom*(1+Math.sign(e.deltaY)*.08)))},{passive:false});
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;zoom=1;rx=ry=0});
+// suara & kontrol
+function speakText(s){return (s[2]||s[0]+'. '+s[1].join('. ')).replace(/I\(R/g,'arus R').replace(/I1/g,'I satu').replace(/I2/g,'I dua').replace(/R(\d)/g,'R $1').replace(/D(\d)/g,'D $1').replace(/Ω/g,' ohm').replace(/×/g,' kali ').replace(/ − /g,' dikurangi ').replace(/−/g,' minus ').replace(/=/g,' sama dengan ').replace(/\//g,' dibagi ').replace(/\.\.\./g,'persamaan').replace(/ V\b(?=[,. )]|$)/g,' volt').replace(/(\d) A\b/g,'$1 ampere').replace(/[\[\]↻·]/g,' ')}
+function stopVoice(){token++;talking=false;if(window.speechSynthesis)speechSynthesis.cancel()}
+function speak(){stopVoice();if(!sound||!window.speechSynthesis)return;const my=token,t=speakText(steps[cur]),u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.rate=.95;const v=speechSynthesis.getVoices().find(v=>/^id/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>{if(my===token)talking=false};talking=true;setTimeout(()=>{if(my===token)talking=false},t.length*130+4000);speechSynthesis.speak(u)}
+function setPlay(p){playing=p;$('play').textContent=p?'Jeda':'Lanjutkan'}
+function goStep(i){cur=Math.max(0,Math.min(steps.length-1,i));chars=0;wait=0;setPlay(true);speak();$('msg').textContent='Langkah '+(cur+1)+' dari '+steps.length+': '+steps[cur][0].slice(3)}
+$('play').onclick=()=>{if(playing){setPlay(false);stopVoice()}else if($('play').textContent[0]==='L'){setPlay(true);speak()}else goStep(0)};
+$('prev').onclick=()=>goStep(cur-1);$('next').onclick=()=>goStep(cur+1);
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent='Suara: '+(sound?'nyala':'mati');sound&&playing?speak():stopVoice()};
+$('go').onclick=()=>{stopVoice();if(solve()){cur=0;chars=1e4;playing=false;$('play').textContent='Mulai penjelasan';$('msg').textContent='Perhitungan diperbarui.'}};
+let stream;const vid=$('vid');
+$('ar').onclick=async()=>{const off=()=>{stream&&stream.getTracks().forEach(t=>t.stop());stream=null;vid.style.display='none';$('ar').textContent='Nyalakan kamera AR'};if(stream)return off();try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});vid.srcObject=stream;vid.style.display='block';await vid.play();$('ar').textContent='Matikan kamera AR';$('msg').textContent='Kamera aktif. Seret dan cubit untuk mengatur posisi objek.'}catch(e){off();$('msg').textContent='Kamera tidak tersedia di tampilan ini. Coba buka di browser Chrome atau Safari; simulasi 3D tetap bisa dipakai.'}};
+
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;
+ const total=(steps[cur][0]+steps[cur][1].join('')).length,writing=playing&&chars<total;
+ if(writing)chars+=dt*16;draw();
+ if(playing&&!writing&&!talking){wait+=dt;if(wait>2){cur<steps.length-1?goStep(cur+1):(setPlay(false),$('play').textContent='Mulai penjelasan')}}
+ mouth.scale.y=talking?.25+Math.abs(Math.sin(t*13))*.6:.25;
+ eyes.forEach(e=>e.scale.y=t%4<.12?.1:1);head.rotation.y=writing?.45:Math.sin(t)*.08;
+ armR.rotation.z=writing?1.9+Math.sin(t*14)*.12+(1-tip[1]/640)*.5:.3;
+ armL.rotation.z=talking?-.6-Math.sin(t*3)*.3:-.25;
+ const max=Math.max(S.I1,.001);paths.forEach(o=>{o.s+=dt*1.8*S[o.k]/max;o.d.forEach((m,i)=>{const p=at(o,(o.s+i*o.len/o.d.length)%o.len);m.position.x=p[0];m.position.y=p[1]})});
+ loops.forEach(o=>o.g.rotation.z-=dt*1.2*S[o.k]/max);
+ room.visible=!stream;cables.forEach(o=>{o.s+=on?dt*.9*S[o.k]/max:0;o.d.forEach((m,i)=>m.position.copy(o.cv.getPointAt((o.s+i/3)%1)))});labLoops.forEach(o=>{if(on&&anim)o.g.rotation.z-=dt*1.4*S[o.k]/max});
+ const v=views[view],tn=Math.tan(Math.PI/8),dist=Math.max(v[3]/tn,v[2]/(tn*cam.aspect))*zoom*1.04;
+ look.lerp(new THREE.Vector3(v[0],v[1],0),.12);
+ cam.position.set(look.x+Math.sin(ry)*dist,look.y+Math.sin(rx)*dist,Math.cos(ry)*Math.cos(rx)*dist);cam.lookAt(look);
+ R.render(scene,cam);requestAnimationFrame(loop)}
+// trainer di laboratorium SMK
+const lab=new THREE.Group(),room=new THREE.Group();lab.visible=false;lab.add(room);scene.add(lab);
+box(16,11,.2,0xdfe8d8,0,.5,-2.2,room);box(13,.35,3.6,0x8d6239,0,-3.35,-.6,room);[-6,6].forEach(x=>box(.35,3,.35,0x44525a,x,-5,.6,room));
+function sign(t,x,y,w,h,p,bg='#fff',fg='#14242e'){const o=tex(512,192),s=new THREE.Sprite(new THREE.SpriteMaterial({map:o.t,depthTest:false}));s.position.set(x,y,.8);s.scale.set(w,h,1);s.renderOrder=2;p.add(s);o.set=(a,b)=>{const g=o.g;g.fillStyle=bg;g.fillRect(0,0,512,192);g.fillStyle=fg;g.textAlign='center';g.font='bold '+(b?64:100)+'px sans-serif';g.fillText(a,256,b?82:130,496);if(b){g.font='bold 56px sans-serif';g.fillText(b,256,160,496)}o.t.needsUpdate=true};o.set(t);return o}
+sign('LAB LISTRIK SMK',.35,3.4,3.6,1.1,room);
+box(9.8,5.5,.4,0x37474f,.35,-.4,-.45,lab);box(9.4,5.1,.1,0xcfd8dc,.35,-.4,-.2,lab);sign('Trainer Rangkaian DC',0,2.5,3,.6,lab);
+const RED=0xd32f2f,BLK=0x1b1b1b;
+const labBands=[];
+function jack(x,y,c){const j=rod(.13,.3,c,x,y,0,lab);j.rotation.x=Math.PI/2}
+[[-1.5,1,1],[0,-.2,0],[1.5,1,1],[3,-.2,0]].forEach(([x,y,h])=>{box(h?1.3:.7,h?.7:1.3,.1,0xffffff,x,y,-.1,lab);const b=rod(.17,.65,0xe3c48f,x,y,.1,lab),set=[-.22,-.11,0,.22].map(o=>rod(.18,.065,0x888888,x+(h?o:0),y-(h?0:o),.1,lab));if(h)[b,...set].forEach(m=>m.rotation.z=Math.PI/2);labBands.push(set);const k=ceramic(lab);k.position.set(x,y,.22);if(!h)k.rotation.z=Math.PI/2;k.visible=false;labCer.push([[b,...set],k]);jack(x-(h?.5:0),y+(h?0:.5),RED);jack(x+(h?.5:0),y-(h?0:.5),BLK)});
+box(.9,1,.6,0x1d5fd1,-3,-.15,.1,lab);jack(-3,.5,RED);jack(-3,-.8,BLK);
+sign('+',-3,.1,.45,.4,lab,'#d32f2f','#fff');sign('−',-3,-.4,.45,.4,lab,'#1b1b1b','#fff');
+[[0,1],[3,1],[0,-2]].forEach(p=>jack(p[0],p[1],0xf2b600));
+// saklar toggle setelah kutub +
+const sw=new THREE.Group();lab.add(sw);box(.7,1,.1,0xffffff,-3,1.15,-.1,sw);jack(-3,.85,RED);jack(-3,1.45,RED);
+const lever=new THREE.Group();lever.position.set(-3,.85,.3);sw.add(lever);box(.16,.65,.14,0x9aa5ab,0,.3,0,lever);ball(.13,0xff9800,0,.62,0,lever);
+const swTag=sign('ON',-3.85,1.15,.75,.45,lab);
+const V3=(p,z)=>new THREE.Vector3(p[0],p[1],z);
+const cables=[[[-3,.5],[-3,.85],'I1',RED],[[-3,1.45],[-2,1],'I1',RED],[[-1,1],[0,1],'I1',RED],[[0,1],[0,.3],'Ip',RED],[[0,-.7],[0,-1.35],'Ip',BLK],[[0,-1.35],[0,-2],'Ip',BLK],[[0,1],[1,1],'I2',RED],[[2,1],[3,1],'I2',RED],[[3,1],[3,.3],'I2',RED],[[3,-.7],[1.7,-1.75],'I2',BLK],[[1.7,-1.75],[0,-2],'I2',BLK],[[0,-2],[-1.6,-1.75],'I1',BLK],[[-1.6,-1.75],[-3,-.8],'I1',BLK]].map(([a,b,k,c])=>{const m=[(a[0]+b[0])/2,(a[1]+b[1])/2-.08],cv=new THREE.CatmullRomCurve3([V3(a,.15),V3(m,.45),V3(b,.15)]);add(new THREE.TubeGeometry(cv,32,.055,8),c,0,0,0,lab);return{cv,k,s:0,d:[0,1,2].map(()=>ball(.075,0xffee58,0,0,0,lab))}});
+// panah arus loop di dalam rangkaian
+const labLoops=[[-1.45,-.45,.75,'I1',0xe53935],[1.5,-.55,.6,'I2',0x1d5fd1]].map(([x,y,r,k,c])=>{const g=new THREE.Group(),a=Math.PI*.4;g.position.set(x,y,.1);lab.add(g);const m=[add(new THREE.TorusGeometry(r,.055,10,64,Math.PI*1.65),c,0,0,0,g),add(new THREE.ConeGeometry(.17,.36,18),c,r*Math.cos(a),r*Math.sin(a),0,g)];m[0].rotation.z=a;m[1].rotation.z=a+Math.PI;sign(k+' ↻',x,y,.6,.35,lab);return{g,k,m,c}});
+// alat ukur digital
+const meter=(x,y)=>{box(1.15,.65,.2,0x263238,x,y,.2,lab);return sign('',x,y,1.05,.55,lab,'#062b12','#5dff8a')};
+const A1=meter(-1.6,-1.75),A2=meter(0,-1.35),A3=meter(1.7,-1.75);
+box(1.5,.85,.2,0xf2b600,3.95,1.6,.2,lab);const VM=sign('',3.95,1.6,1.35,.7,lab,'#062b12','#5dff8a');
+const lt=[[-3,-2.4],[-1.5,1.8],[.8,.4],[1.5,1.8],[4.15,-.2]].map(p=>sign('',p[0],p[1],1.3,.5,lab));
+let on=true,anim=true,sel='R1',probes=[];
+const points={Sumber:[[-3,.5],[-3,-.8]],Saklar:[[-3,.85],[-3,1.45]],R1:[[-2,1],[-1,1]],R2:[[0,.3],[0,-.7]],R3:[[1,1],[2,1]],R4:[[3,.3],[3,-.7]]};
+function volt(){return sel==='Sumber'?S.V:sel==='Saklar'?(on?0:S.V):on?S['U'+sel[1]]:0}
+function probe(){probes.forEach(m=>{lab.remove(m);m.geometry.dispose()});probes=points[sel].map((p,i)=>{const a=[i?4.3:3.6,1.25],cv=new THREE.CatmullRomCurve3([V3(a,.3),V3([(a[0]+p[0])/2,(a[1]+p[1])/2+.2],1.3),V3(p,.3)]);return add(new THREE.TubeGeometry(cv,40,.03,6),i?BLK:RED,0,0,0,lab)})}
+function watts(){return[[S.U1,S.I1],[S.U2,S.Ip],[S.U3,S.I2],[S.U4,S.I2]].map(a=>a[0]*a[1])}
+function amp(i){return i&&Math.abs(i)<1?f(i*1000)+' mA':f(i)+' A'}
+function meters(){const k=on?1:0;A1.set('A1 total',amp(k*S.I1));A2.set('A2 (R2)',amp(k*S.Ip));A3.set('A3 (R3-R4)',amp(k*S.I2));VM.set('V '+sel,f(volt())+' V');
+lt[0].set('Sumber DC',f(S.V)+' V');[1,2,3,4].forEach(i=>lt[i].set('R'+i,f(S['R'+i])+' Ω'));
+lever.rotation.z=on?0:.85;swTag.set(on?'ON':'OFF');$('sw').textContent='Saklar: '+(on?'ON':'OFF');$('anim').textContent='Animasi loop: '+(anim?'nyala':'mati');
+cables.forEach(o=>o.d.forEach(m=>m.visible=on));labLoops.forEach(o=>o.m.forEach(m=>m.material.color.setHex(on?o.c:0x8a969c)));
+document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('p',b.dataset.m===sel));
+$('read').textContent='Saklar '+(on?'ON':'OFF (rangkaian terbuka)')+'. A1 = '+amp(k*S.I1)+', A2 = '+amp(k*S.Ip)+', A3 = '+amp(k*S.I2)+'. Voltmeter '+sel+' = '+f(volt())+' V.'}
+function styleRes(){const P=watts(),cer=resType==='cer';[0,1,2,3].forEach(i=>{const v=S['R'+(i+1)],w=cerWatt(P[i]),[g,k]=resG[i],[ax,c]=labCer[i];
+g.children.forEach(m=>m.visible=!cer);k.visible=cer;ax.forEach(m=>m.visible=!cer);c.visible=cer;k.userData.set(w,v);c.userData.set(w,v)});
+document.querySelectorAll('[data-r]').forEach(b=>b.classList.toggle('p',b.dataset.r===resType))}
+function setType(t){resType=t;labUpdate();dispatchEvent(new Event('restype'))}
+function labUpdate(){[S.R1,S.R2,S.R3,S.R4].forEach((v,i)=>paint(labBands[i],v));meters();probe();const P=watts();styleRes();
+$('app').innerHTML='<h2>Praktik pada trainer lab SMK</h2><ol><li>Saklar OFF saat merangkai. Kabel merah ke kutub +, kabel hitam ke kutub −.</li><li>Amperemeter dipasang seri: A1 arus total, A2 arus R2, A3 arus R3-R4.</li><li>Voltmeter dipasang paralel: pilih komponen yang diukur.</li><li>Saat OFF, arus 0 A dan seluruh tegangan sumber muncul di kedua ujung saklar.</li></ol><p>'+(resType==='cer'?'Resistor keramik/kapur (tulisan badan):':'Resistor aksial (warna gelang):')+[1,2,3,4].map(i=>'<br>R'+i+' = '+f(S['R'+i])+' Ω: '+(resType==='cer'?cerMark(cerWatt(P[i-1]),S['R'+i]):bands(S['R'+i]).text+(2*P[i-1]>3?' <b>(daya melebihi kemampuan aksial, gunakan keramik)</b>':''))).join('')+'</p><p>Nilai alat ukur dianggap ideal. <b>Keselamatan:</b> pilih rating daya resistor minimal 2 kali daya hitung.</p><table><tr><th>Resistor</th><th>Daya hitung</th><th>Rating minimal disarankan</th></tr>'+P.map((p,i)=>'<tr><td>R'+(i+1)+'</td><td>'+f(p)+' W</td><td>'+f(2*p)+' W</td></tr>').join('')+'</table>'}
+function toggle(){on=!on;meters()}
+$('sw').onclick=toggle;$('anim').onclick=()=>{anim=!anim;meters()};
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>setType(b.dataset.r));
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{sel=b.dataset.m;meters();probe()});
+// ketuk saklar 3D
+let down;const ray=new THREE.Raycaster();
+stage.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+stage.addEventListener('pointerup',e=>{if(!lab.visible||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const b=stage.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);if(ray.intersectObject(jsG,true).length)openJS();else if(ray.intersectObject(sw,true).length)toggle()});
+// jobsheet
+const jsG=new THREE.Group();lab.add(jsG);sign('📋 JOBSHEET',3.95,-2.4,1.6,.6,jsG,'#ffe27a');
+function schematic(c){c.width=1400;c.height=730;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1400,730);g.strokeStyle='#e3ecf2';g.lineWidth=2;for(let x=0;x<1400;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,730);g.stroke()}for(let y=0;y<730;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(1400,y);g.stroke()}
+const line=(c,p,w=7)=>{g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()};
+const text=(t,x,y,c='#14242e',s=32)=>{g.fillStyle=c;g.font='bold '+s+'px sans-serif';g.textAlign='center';g.fillText(t,x,y)};
+const R='#d32f2f',K='#1b1b1b';
+line(R,[[150,360],[150,110],[1220,110],[1220,340]]);line(R,[[720,110],[720,340]]);line(K,[[150,390],[150,620],[1220,620],[1220,340]]);line(K,[[720,340],[720,620]]);
+const res=(x,y,h,n)=>{g.fillStyle='#fff';g.fillRect(x-(h?75:30),y-(h?30:75),h?150:60,h?60:150);const p=[];for(let i=0;i<=8;i++){const a=-75+i*18.75,b=i%8?(i%2?22:-22):0;p.push(h?[x+a,y+b]:[x+b,y+a])}line('#8a4b12',p,6);text(n+' = '+f(S[n])+' Ω',h?x:x-135,h?y-48:y+10)};
+res(420,110,1,'R1');res(970,110,1,'R3');res(720,300,0,'R2');res(1220,300,0,'R4');
+g.fillStyle='#fff';g.fillRect(100,350,100,55);line(R,[[100,360],[200,360]],8);line(K,[[122,392],[178,392]],14);text('+',80,350,R,44);text('−',80,430,K,44);text(f(S.V)+' V',75,390,K,30);
+g.fillStyle='#fff';g.fillRect(125,195,50,85);line(K,[[150,280],[190,205]],6);[195,280].forEach(y=>{g.beginPath();g.arc(150,y,9,0,7);g.fillStyle=K;g.fill()});text('S',105,245);
+const m=(t,x,y,c)=>{g.beginPath();g.arc(x,y,36,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=6;g.strokeStyle=c;g.stroke();text(t,x,y+11,c)};
+g.setLineDash([12,9]);line('#1d5fd1',[[1220,200],[1335,200],[1335,420],[1220,420]],4);g.setLineDash([]);m('V',1335,310,'#1d5fd1');m('A1',420,620,'#14664f');m('A2',720,500,'#14664f');m('A3',970,620,'#14664f');
+[['A',150,110],['B',720,110],['C',1220,110],['D',720,620]].forEach(([n,x,y])=>{g.beginPath();g.arc(x,y,13,0,7);g.fillStyle=K;g.fill();text(n,x,y<300?y-28:y+55)});
+[[400,365,'I1','#e53935'],[920,365,'I2','#1d5fd1']].forEach(([x,y,n,c])=>{const r=90,e=Math.PI*1.3;g.strokeStyle=c;g.lineWidth=8;g.beginPath();g.arc(x,y,r,-Math.PI*.3,e);g.stroke();g.save();g.translate(x+r*Math.cos(e),y+r*Math.sin(e));g.rotate(e+Math.PI/2);g.fillStyle=c;g.beginPath();g.moveTo(26,0);g.lineTo(-8,-18);g.lineTo(-8,18);g.fill();g.restore();text(n,x,y+12,c,40)})}
+let jsKey='';
+function openJS(){const key=JSON.stringify(S),sh=$('sheet');stopVoice();setPlay(false);
+if(key!==jsKey){jsKey=key;const D=(S.R1+S.R2)*(S.R2+S.R3+S.R4)-S.R2*S.R2,P=watts(),li=a=>'<ol>'+a.map(t=>'<li>'+t+'</li>').join('')+'</ol>',hd=t=>'<div class="hd">SMK …………… | Laboratorium Teknik Listrik<b>'+t+'</b></div>',tb=r=>'<table style="border-collapse:collapse;width:100%">'+r.map((a,i)=>'<tr>'+a.map(v=>i?'<td>'+v+'</td>':'<th>'+v+'</th>').join('')+'</tr>').join('')+'</table>';
+sh.innerHTML='<div class="page">'+hd('Jobsheet: Metode Arus Loop Rangkaian DC')+tb([['Nama','Kelas','Tanggal','Guru pembimbing'],['&nbsp;','','','']])
++'<h3>Tujuan</h3>'+li(['Menentukan jumlah loop dan menyusun persamaan arus loop.','Menghitung dan mengukur arus serta tegangan setiap cabang.','Membandingkan hasil perhitungan dengan hasil pengukuran.'])
++'<h3>Alat dan bahan</h3><p>Catu daya DC '+f(S.V)+' V (minimal '+f(S.I1)+' A), saklar, multimeter atau 3 amperemeter dan 1 voltmeter, kabel merah dan hitam, serta resistor: '+[1,2,3,4].map(i=>'R'+i+' '+f(S['R'+i])+' Ω / min. '+f(2*P[i-1])+' W').join('; ')+'.</p><h3>Gambar rangkaian</h3><canvas></canvas><h3>Keselamatan kerja</h3>'+li(['Rangkai dalam keadaan saklar OFF dan catu daya mati.','Amperemeter dipasang seri, voltmeter paralel. Periksa polaritas dan batas ukur.','Resistor dapat panas. Jangan disentuh saat bekerja.'])
++'<h3>Langkah kerja</h3>'+li(['Rangkai sesuai gambar, lalu minta guru memeriksa.','Nyalakan catu daya, atur '+f(S.V)+' V, kemudian saklar ON.','Catat A1, A2, A3 dan tegangan R1 sampai R4.','Saklar OFF, matikan catu daya, rapikan alat.'])+'</div>'
++'<div class="page">'+hd('Lembar Perhitungan dan Pengukuran')+'<h3>Perhitungan</h3><p>L = (B − N) + 1 = (5 − 4) + 1 = 2 loop<br>Loop 1: '+f(S.R1+S.R2)+' I1 − '+f(S.R2)+' I2 = '+f(S.V)+'<br>Loop 2: −'+f(S.R2)+' I1 + '+f(S.R2+S.R3+S.R4)+' I2 = 0<br>Determinan D = '+f(D)+'</p><p>Cara penyelesaian (substitusi, eliminasi, matriks):</p>'+'<div class="line"></div>'.repeat(6)
++'<h3>Tabel hasil</h3>'+tb([['Besaran','Hitung','Ukur','Selisih'],...[['I1 / A1',S.I1,'A'],['I R2 / A2',S.Ip,'A'],['I2 / A3',S.I2,'A'],['V R1',S.U1,'V'],['V R2',S.U2,'V'],['V R3',S.U3,'V'],['V R4',S.U4,'V']].map(r=>[r[0],f(r[1])+' '+r[2],'',''])])
++'<h3>Pertanyaan</h3>'+li(['Mengapa arus pada R2 sama dengan I1 − I2?','Berapa tegangan pada saklar saat OFF? Jelaskan.'])+'<div class="line"></div>'.repeat(3)+'<h3>Kesimpulan</h3>'+'<div class="line"></div>'.repeat(3)+'<p style="display:flex;justify-content:space-between;margin-top:24px"><span>Siswa,<br><br><br>( ……………… )</span><span>Guru,<br><br><br>( ……………… )</span></p></div>';
+sh.innerHTML=sh.innerHTML.replace(/Ω/g,'ohm');schematic(sh.querySelector('canvas'))}
+$('js').hidden=false;$('jsask').hidden=true;fit();tpl($('sheet').className)}
+function fit(){$('sheet').style.zoom=Math.min(1,(innerWidth-16)/794)}
+function tpl(t){$('sheet').className=t;document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('p',b.dataset.t===t))}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>tpl(b.dataset.t));
+let saver=null;if(window.claude&&claude.use)claude.use('downloads').then(d=>saver=d);
+$('jsopen').onclick=openJS;$('jsclose').onclick=()=>$('js').hidden=true;
+$('jsdone').onclick=()=>$('jsask').hidden=false;$('jsno').onclick=()=>$('jsask').hidden=true;
+// PDF digambar langsung dari tata letak lembar, tanpa pustaka tangkapan layar
+function makePdf(){const sh=$('sheet'),pdf=new window.jspdf.jsPDF('p','mm','a4');
+const clean=t=>t.replace(/Ω/g,'ohm').replace(/−/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/[^\x20-\xff]/g,'');
+const rgb=c=>{const m=c.match(/[\d.]+/g);return!m||(m.length>3&&+m[3]===0)?null:m.slice(0,3).map(Number)};
+sh.querySelectorAll('.page').forEach((page,n)=>{if(n)pdf.addPage();const o=page.getBoundingClientRect(),k=Math.min(210/o.width,297/o.height),dx=(210-o.width*k)/2;
+const X=v=>dx+(v-o.left)*k,Y=v=>(v-o.top)*k;
+const fill=(x,y,w,h,c)=>{if(c&&w>0&&h>0){pdf.setFillColor(...c);pdf.rect(X(x),Y(y),w*k,h*k,'F')}};
+const els=[page,...page.querySelectorAll('*')];
+els.forEach(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();fill(r.left,r.top,r.width,r.height,rgb(s.backgroundColor));
+const bw=p=>parseFloat(s['border'+p+'Width'])||0,bc=p=>rgb(s['border'+p+'Color']);
+fill(r.left,r.top,r.width,bw('Top'),bc('Top'));fill(r.left,r.bottom-bw('Bottom'),r.width,bw('Bottom'),bc('Bottom'));fill(r.left,r.top,bw('Left'),r.height,bc('Left'));fill(r.right-bw('Right'),r.top,bw('Right'),r.height,bc('Right'));
+if(el===page&&sh.className==='t2'){fill(r.left,r.top,20,r.height,[20,102,79]);fill(r.left+20,r.top,7,r.height,[154,209,75])}
+if(el.classList.contains('hd')&&sh.className==='t3'){const x=X(r.right-67),y=Y(r.top+57);pdf.setFillColor(36,48,63);pdf.circle(x,y,39*k,'F');pdf.setFillColor(255,193,94);pdf.circle(x,y,27*k,'F')}
+if(el.tagName==='CANVAS')pdf.addImage(el.toDataURL('image/jpeg',.92),'JPEG',X(r.left),Y(r.top),r.width*k,r.height*k)});
+const write=(t,x,y,w,h,s)=>{t=clean(t);if(!t)return;pdf.setFont('helvetica',parseInt(s.fontWeight)>=600?'bold':'normal');let pt=parseFloat(s.fontSize)*k*72/25.4;pdf.setFontSize(pt);const tw=pdf.getTextWidth(t);if(w&&tw>w*k*1.04)pdf.setFontSize(pt*w*k/tw);pdf.setTextColor(...(rgb(s.color)||[0,0,0]));pdf.text(t,X(x),Y(y+h/2),{baseline:'middle'})};
+const walker=document.createTreeWalker(page,NodeFilter.SHOW_TEXT),range=document.createRange();let node;
+while(node=walker.nextNode()){const s=getComputedStyle(node.parentElement);for(const m of node.textContent.matchAll(/\S+/g)){range.setStart(node,m.index);range.setEnd(node,m.index+m[0].length);const r=range.getBoundingClientRect();if(r.width)write(m[0],r.left,r.top,r.width,r.height,s)}}
+page.querySelectorAll('ol>li').forEach(li=>{const r=li.getBoundingClientRect(),s=getComputedStyle(li),i=[...li.parentNode.children].indexOf(li)+1,lh=parseFloat(s.lineHeight)||19;write(i+'.',r.left-17,r.top,0,lh,s)})});
+return pdf}
+async function savePdf(){const sh=$('sheet'),say=t=>$('jsmsg').textContent=t,name='Jobsheet-Arus-Loop.pdf';$('jsask').hidden=true;
+if(!window.jspdf)return say('Pembuat PDF gagal dimuat. Periksa internet, lalu muat ulang halaman.');
+let pdf;try{document.activeElement.blur();sh.style.zoom=1;pdf=makePdf()}catch(e){fit();return say('PDF gagal dibuat: '+e.message)}fit();
+try{if(saver){say('Menyimpan PDF. Setujui jika muncul konfirmasi unduhan.');await saver.save({filename:name,data:pdf.output('blob')});say('PDF sudah disimpan.')}
+else if(!window.claude){pdf.save(name);say('PDF diunduh. Periksa folder Download.')}
+else say('Tampilan ini tidak mengizinkan penyimpanan. Buka artifact di claude.ai lewat Chrome atau Safari, lalu coba lagi.')}
+catch(e){say(e.code==='declined'?'Unduhan belum disetujui. Tekan Selesai edit untuk mengulang.':e.code==='host_unavailable'?'Aplikasi ini belum bisa menyimpan file. Buka lewat browser atau komputer.':'PDF belum tersimpan (kode: '+(e.code||e.message)+'). Coba lagi.')}}
+$('jsyes').onclick=savePdf;
+let inLab=false;
+$('lab3d').onclick=()=>{inLab=!inLab;stopVoice();setPlay(false);if(!inLab&&stream)$('ar').click();lab.visible=inLab;world.visible=!inLab;view=inLab?'lab':'all';zoom=1;rx=ry=0;$('ar').hidden=$('app').hidden=$('tools').hidden=!inLab;$('prev').parentNode.hidden=inLab;document.querySelectorAll('[data-v]').forEach(b=>b.hidden=inLab);$('lab3d').textContent=inLab?'Kembali ke penjelasan':'Lihat 3D AR';$('msg').textContent=inLab?'Trainer lab tampil. Sekarang kamera AR bisa dinyalakan.':'Kembali ke penjelasan.';
+if(inLab&&sound&&window.speechSynthesis){const u=new SpeechSynthesisUtterance('Ini penerapan rangkaian pada trainer di laboratorium SMK. Sumber '+f(S.V)+' volt dihubungkan ke resistor R satu, lalu arus bercabang ke R dua dan ke R tiga yang seri dengan R empat. Arus total '+f(S.I1)+' ampere. Sebelum merangkai, matikan sumber dan periksa rating daya setiap resistor.');u.lang='id-ID';speechSynthesis.speak(u)}};
+views.lab=[.35,-.2,5,3.3];
+solve();chars=1e4;requestAnimationFrame(loop);
+</script><script>
+(()=>{
+const NAME={P:'Potensiometer',D:'Dioda',E:'LED',K:'Kapasitor',G:'Motor DC',L:'Lampu',V:'Baterai',R:'Resistor',S:'Saklar',F:'Fuse',A:'Amperemeter',M:'Voltmeter'},UNIT={V:'V',R:'Ω',F:'A',P:'Ω',D:'A',K:'µF',G:'V'},DEF={P:1000,D:1,E:20,K:1000,G:12,L:12,V:12,R:1000,S:0,F:.1,A:0,M:0},WATT={0.125:'1/8 W',0.25:'1/4 W',0.5:'1/2 W',1:'1 W',2:'2 W',3:'3 W',5:'5 W',10:'10 W',15:'15 W',20:'20 W',25:'25 W',50:'50 W'},RI=.002;
+let C=[],W=[],nid=1,sel=null,pend=null,res,hist=[],hi=-1,mode='normal',opened='';
+const fa=i=>i<1?f(i*1000)+' mA':f(i)+' A',fw=p=>p<1?f(p*1000)+' mW':f(p)+' W';
+const tp=(c,x,y)=>{for(let i=0;i<c.rot;i++)[x,y]=[-y,x];return[c.x+x,c.y+y]};
+const owner=t=>t>=1e5?t-1e5:t>>1,WP=id=>1e5+id,byId=i=>C.find(c=>c.id===i),term=t=>{const c=byId(owner(t));return c.type==='P'?tp(c,t>=1e5?0:t&1?44:-44,44):tp(c,t&1?48:-48,0)};
+const pins=c=>c.type==='P'?[c.id*2,WP(c.id),c.id*2+1]:[c.id*2,c.id*2+1],tm=c=>c.t||[c.id*2,c.id*2+1],hz=c=>c.type==='P'?c.rot%2===1:c.rot%2===0;
+// potensiometer dihitung sebagai dua resistor: pin 1-2 dan pin 2-3
+const X=()=>C.flatMap(c=>c.type!=='P'?[c]:[0,1].map(h=>({id:'p'+c.id+'ab'[h],type:'P',base:c,h,t:h?[WP(c.id),c.id*2+1]:[c.id*2,WP(c.id)],r:Math.max(.5,c.val*(h?1-c.pos:c.pos)),blown:c.blown})));
+const wired=c=>{const u=new Set(W.flat());return tm(c).every(t=>u.has(t))};
+const nm=c=>c.base?nm(c.base)+'ab'[c.h]:(c.type==='M'?'VM':c.type)+(C.filter(o=>o.type===c.type).indexOf(c)+1);
+const isCer=c=>c.rating>=5;
+function make(type,x,y,rot=0,val=DEF[type],rating=resType==='cer'?5:.25){const c={id:nid++,type,x,y,rot,val,rating,watt:type==='G'?3:5,color:type==='E'?'#ff3b30':'#ffd27a',ah:7,pos:.5,vmax:16,on:true,blown:false,why:''};C.push(c);return c}
+function example(k){C=[];W=[];sel=pend=null;const t=c=>c.id*2,u=c=>c.id*2+1,w=(a,b)=>W.push([a,b]);let plus,minus;
+if(k==='bs'){const a=make('V',70,170,1,6),b=make('V',70,310,1,6);w(u(a),t(b));plus=t(a);minus=u(b)}
+else if(k==='bp'){const a=make('V',60,250,1,12),b=make('V',140,250,1,12);w(t(a),t(b));w(u(a),u(b));plus=t(b);minus=u(b)}
+else if(k==='bg'){const q=[[60,170],[60,310],[140,170],[140,310]].map(p=>make('V',p[0],p[1],1,6));w(u(q[0]),t(q[1]));w(u(q[2]),t(q[3]));w(t(q[0]),t(q[2]));w(u(q[1]),u(q[3]));plus=t(q[2]);minus=u(q[3])}
+else{const v=make('V',60,250,1,12);plus=t(v);minus=u(v)}
+if('xled xdio xkap xmot'.includes(k)&&k[0]==='x'){C=[];W=[];const v=make('V',60,240,1,12),s=make('S',170,192);const one=k==='xled'?make('R',290,192,0,600):k==='xdio'?make('D',290,192):k==='xkap'?make('R',290,192,0,1000):make('P',290,192,0,100);const two=k==='xmot'?null:make(k==='xled'?'E':k==='xdio'?'L':k==='xkap'?'K':'G',430,240,1,k==='xdio'?12:undefined);
+if(k==='xmot'){one.x=460;one.y=300;one.rot=1;w(t(v),t(s));w(u(s),t(one));w(u(one),u(v));return}w(t(v),t(s));w(u(s),t(one));w(u(one),t(two));w(u(two),u(v));return}
+if(k==='xledpot'){C=[];W=[];const v=make('V',65,240,1,12),p=make('P',250,240,0,10000),r=make('R',405,145,0,470),e=make('E',510,240,0);p.pos=.5;w(t(v),p.id*2+1);w(p.id*2, u(v));w(WP(p.id),t(r));w(u(r),t(e));w(u(e),u(v));return}
+const lamps=k[0]==='l',s=make('S',160,80),z=make('F',270,80,0,lamps?3:DEF.F),am=make('A',380,80);w(plus,t(s));w(u(s),t(z));w(u(z),t(am));
+if(lamps){const L=(x,y,rot,col)=>{const c=make('L',x,y,rot);c.color=col;return c};
+if(k==='l1'){const a=L(460,200,1,'#ffd27a');w(u(am),t(a));w(u(a),minus)}
+else if(k==='ls'){const a=L(460,150,1,'#ffd27a'),b=L(300,400,0,'#34c759');w(u(am),t(a));w(u(a),u(b));w(t(b),minus)}
+else{const a=L(280,270,1,'#ffd27a'),b=L(430,270,1,'#2f7bff');w(u(am),t(b));w(t(b),t(a));w(minus,u(a));w(u(a),u(b))}}
+else if(k==='par'){const r=[600,1200,1200].map((n,i)=>make('R',210+i*125,250,1,n,resType==='cer'?5:.5));w(u(am),t(r[2]));w(t(r[2]),t(r[1]));w(t(r[1]),t(r[0]));w(minus,u(r[0]));w(u(r[0]),u(r[1]));w(u(r[1]),u(r[2]))}
+else if(k==='seri'){const a=make('R',460,150,1,200),b=make('R',400,400,0,400),d=make('R',220,400,0,600);w(u(am),t(a));w(u(a),u(b));w(t(b),u(d));w(t(d),minus)}
+else{const a=make('R',460,150,1,200),b=make('R',260,290,1,600),d=make('R',370,290,1,600),m=make('M',530,290,1);w(u(am),t(a));w(u(a),t(d));w(t(d),t(b));w(minus,u(b));w(u(b),u(d));w(t(d),t(m));w(u(d),u(m))}}
+// lampu pijar: R = V²/P (dianggap tetap), kecerahan = daya nyata / daya rating
+const LAMPC=[['#ffd27a','Kuning hangat'],['#ffffff','Putih'],['#ff3b30','Merah'],['#34c759','Hijau'],['#2f7bff','Biru'],['#c95bff','Ungu']];
+const isLoad=c=>'RLPG'.includes(c.type),ohm=c=>c.type==='L'||c.type==='G'?c.val*c.val/c.watt:c.type==='P'?(c.base?c.r:c.val):c.val;
+const bright=c=>c.blown?0:c.type==='E'?res.el[c.id].I/.02:res.el[c.id].V*res.el[c.id].I/c.watt;
+function lampState(c){if(c.blown)return'PUTUS';const k=res.el[c.id].V/c.val;return k<.05?'Padam':k<.8?'Redup (tegangan kurang)':k<=1.1?'Optimal dan aman':'Terlalu terang (umur pendek)'}
+function lampTables(){const L=C.filter(c=>c.type==='L'),B=C.filter(c=>c.type==='V');let h='';
+if(L.length)h+='<h3>Lampu pijar</h3>'+table([['Lampu','Rating','R = V²/P','V kerja','I','P = V×I','Kecerahan','Status'],...L.map(c=>{const e=res.el[c.id];return[nm(c),f(c.val)+' V, '+f(c.watt)+' W',f(+ohm(c).toPrecision(4))+' Ω',f(e.V)+' V',fa(e.I),fw(e.V*e.I),f(Math.round(bright(c)*100))+'%',lampState(c)]})])
++L.map(c=>{const e=res.el[c.id];return e.I?'<p>'+nm(c)+': V×I = '+fw(e.V*e.I)+'; V²/R = '+fw(e.V*e.V/ohm(c))+'; I²×R = '+fw(e.I*e.I*ohm(c))+'</p>':''}).join('');
+if(B.length){const t=B.map(c=>res.el[c.id].I?(c.ah||7)/res.el[c.id].I:Infinity),m=Math.min(...t);h+='<h3>Baterai</h3>'+table([['Baterai','Tegangan','Kapasitas','Arus yang dipikul','Daya'],...B.map(c=>{const e=res.el[c.id];return[nm(c),f(c.val)+' V',f(c.ah||7)+' Ah',res.short?'—':fa(e.I),res.short?'—':fw(c.val*e.I)]})])+(isFinite(m)&&!res.short?'<p>Perkiraan lama pemakaian ideal: '+f(+m.toPrecision(3))+' jam (kapasitas Ah ÷ arus).</p>':'')+'<p><small>Baterai seri menaikkan tegangan. Baterai paralel menambah kapasitas dan membagi arus, sedangkan arus beban tetap ditentukan tegangan dan resistansi.</small></p>'}return h}
+function lamp3d(c,g,v){const off=c.blown,b=Math.min(1.7,bright(c)),col=new THREE.Color(c.color),metal=0xaab2b8;
+const base=rod(.3,.35,metal,0,0,.12,g);base.rotation.x=Math.PI/2;[.06,.16].forEach(z=>add(new THREE.TorusGeometry(.3,.025,8,24),0x7d868c,0,0,z,g));
+[-.62,.62].forEach(x=>{const w=rod(.04,.55,metal,x,0,.05,g);w.rotation.z=Math.PI/2});
+const glass=ball(.46,off?0x2b2b2b:col.getHex(),0,0,.68,g);Object.assign(glass.material,{transparent:true,opacity:off?.75:.28+.4*Math.min(1,b),roughness:.1,depthWrite:false});glass.material.emissive.copy(col).multiplyScalar(off?0:Math.min(1,b*.8));
+[-.1,.1].forEach(x=>{const s=rod(.012,.45,0x666666,x,0,.5,g);s.rotation.x=Math.PI/2});
+const fil=add(new THREE.TorusGeometry(.1,.022,8,24,off?Math.PI*1.3:Math.PI*2),0x555555,0,0,.74,g);if(b>.02){fil.material.color.setHex(0xffffff);fil.material.emissive.setHex(0xfff2c0)}
+if(b>.02){const o=tex(128,128),x=o.g,q=x.createRadialGradient(64,64,4,64,64,64),n=[col.r,col.g,col.b].map(z=>Math.round(z*255)).join(',');q.addColorStop(0,'rgba(255,255,255,.95)');q.addColorStop(.25,'rgba('+n+',.75)');q.addColorStop(1,'rgba('+n+',0)');x.fillStyle=q;x.fillRect(0,0,128,128);
+const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:o.t,transparent:true,opacity:.7*Math.min(1,b),depthWrite:false,blending:THREE.AdditiveBlending}));halo.position.set(v.x,v.y,.95);halo.scale.setScalar(.9+1.1*Math.min(1.4,b));grp.add(halo);const p=new THREE.PointLight(col,.8*b,3.5);p.position.set(v.x,v.y,1);grp.add(p)}}
+// komponen baru: potensiometer, dioda, LED, kapasitor, motor DC
+const isDi=c=>c.type==='D'||c.type==='E';
+const vf=c=>c.type==='D'?.7:({'#ff3b30':2,'#ffd27a':2.1,'#34c759':2.2}[c.color]||3),rd=c=>c.type==='D'?1:15;
+function compTables(){const L=C.filter(c=>'PDEKG'.includes(c.type));if(!L.length)return'';return'<h3>Komponen elektronik dan motor</h3>'+table([['Komponen','Kondisi saat ini'],...L.map(c=>{const e=res.el[c.id];let t;
+if(c.blown)t='RUSAK: '+c.why;else if(c.type==='P')t='Posisi '+Math.round(c.pos*100)+'%. R pin 1-2 = '+f(+(c.val*c.pos).toPrecision(4))+' Ω, R pin 2-3 = '+f(+(c.val*(1-c.pos)).toPrecision(4))+' Ω. Tegangan wiper terhadap pin 1 = '+f(e.Va)+' V';else if(isDi(c))t=c.fw?'Menghantar (bias maju), Vf ≈ '+f(vf(c))+' V, arus '+fa(e.I)+(c.type==='E'?' / batas 20 mA':''):'Tidak menghantar'+(e.d<-.01?' (bias mundur '+f(e.V)+' V; batas LED 5 V)':' (tegangan di bawah '+f(vf(c))+' V)');
+else if(c.type==='K')t='Terisi penuh pada DC: Vc = '+f(e.V)+' V, arus 0, energi ½CV² = '+f(+(.5*c.val*1e-6*e.V*e.V*1000).toPrecision(3))+' mJ'+(c.tau?', τ = R×C = '+f(+c.tau.toPrecision(3))+' s (penuh sekitar 5τ)':'');
+else t=e.V<.05*c.val?'Diam':'Berputar '+(e.d>0?'searah':'berlawanan')+' jarum jam, kecepatan sekitar '+Math.round(e.V/c.val*100)+'%';return[nm(c),t]})])+'<p><small>Model sederhana: dioda dan LED memakai tegangan maju tetap, motor dianggap resistansi tetap, potensiometer 3 pin: pin 1 kiri = GND/−, pin 2 tengah = wiper/output, pin 3 kanan = VCC/+; posisi 0% di kiri dan 100% di kanan. LED merah 5 mm: Vf nominal 2,0 V (rentang 1,8–2,2 V), If maksimum 20 mA, Vr maksimum 5 V. Selalu gunakan resistor pembatas arus seri.</small></p>'}
+// model 3D menyerupai komponen asli; t0 di kiri, t1 di kanan
+let knobs=[],potSel=null;
+function comp3d(c,g,v){const metal=0xc4ccd2,e=res.el[c.id],cyl=(r,h,col,x,y,z,axis,p=g)=>{const m=rod(r,h,col,x,y,z,p);if(axis==='x')m.rotation.z=Math.PI/2;if(axis==='z')m.rotation.x=Math.PI/2;return m},shiny=m=>{m.material.metalness=.25;m.material.roughness=.3;return m},
+legs=(x,z)=>[-1,1].forEach(s=>{shiny(cyl(.035,.87-x,metal,s*(x+.87)/2,0,.05,'x'));shiny(cyl(.035,z,metal,s*x,0,z/2,'z'))}),
+print=(lines,w,h,x,y,z,col)=>{const o=tex(256,128),t=o.g;t.fillStyle=col;t.textAlign='center';t.font='bold 46px sans-serif';lines.forEach((s,i)=>t.fillText(s,128,55+i*55,250));o.t.needsUpdate=true;const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:o.t,transparent:true}));p.position.set(x,y,z);g.add(p)};
+if(c.type==='P'){
+// Potensiometer standar 3 kaki: dilihat dari sisi poros, kaki 1-2-3 kiri ke kanan.
+cyl(.56,.38,0x1f4fa3,0,0,.2,'z');shiny(cyl(.52,.08,metal,0,0,.43,'z'));shiny(cyl(.19,.2,metal,0,0,.56,'z'));
+const k=new THREE.Group();k.position.z=.82;k.rotation.z=(.5-c.pos)*4.7;g.add(k);
+cyl(.36,.36,0x222629,0,0,0,'z',k);
+for(let i=0;i<18;i++){const a=i*Math.PI/9;cyl(.035,.36,0x3a4046,.36*Math.cos(a),.36*Math.sin(a),0,'z',k)}
+box(.075,.31,.045,0xf0f3f5,0,.18,.2,k);
+// Tiga kaki sejajar dan terpisah, dengan pin 1 (GND), 2 (WIPER), 3 (VCC).
+[-1,0,1].forEach((i)=>{
+ const x=i*.48;
+ shiny(box(.105,.62,.075,0xb9c2c8,x,-.58,.12,g));
+ shiny(box(.16,.09,.12,i===-1?0x263238:i===0?0xf0b429:0xd32f2f,x,-.91,.12,g));
+ const [qx,qy]=tp({x:0,y:0,rot:c.rot},i*44,66);
+ sign(String(i+2),v.x+qx/55,v.y-qy/55,.32,.26,grp);
+});
+k.userData.pot=c.id;knobs.push(k)
+}
+if(c.type==='D'){legs(.45,.22);const b=cyl(.23,.9,c.blown?0x3a1a10:0x17181a,0,0,.25,'x');cyl(.235,.14,0xd8dde0,.27,0,.25,'x');print(['1N4007'],.55,.27,-.1,0,.49,'#e8e8e8');if(c.blown){b.material.emissive.setHex(0xff2200);fx.push({k:'hot',m:b})}}
+if(c.type==='E'){const col=new THREE.Color(c.color),b=Math.min(1.5,bright(c));legs(.17,.3);cyl(.36,.09,c.blown?0x333333:col.getHex(),0,0,.34,'z');box(.06,.5,.09,0xdddddd,.35,0,.34,g);
+const skin=m=>{Object.assign(m.material,{transparent:true,opacity:c.blown?.85:.55+.35*Math.min(1,b),roughness:.08,depthWrite:false});if(c.blown)m.material.color.setHex(0x1d1a18);else m.material.emissive.copy(col).multiplyScalar(Math.min(1,b*.85))};skin(cyl(.29,.42,col.getHex(),0,0,.58,'z'));const dome=add(new THREE.SphereGeometry(.29,24,16,0,Math.PI*2,0,Math.PI/2),col.getHex(),0,0,.79,g);dome.rotation.x=Math.PI/2;skin(dome);shiny(box(.2,.09,.2,metal,.07,0,.55,g));shiny(box(.08,.09,.14,metal,-.12,0,.52,g));
+if(b>.02){const o=tex(128,128),x=o.g,q=x.createRadialGradient(64,64,3,64,64,64),n=[col.r,col.g,col.b].map(z=>Math.round(z*255)).join(',');q.addColorStop(0,'rgba(255,255,255,.95)');q.addColorStop(.3,'rgba('+n+',.7)');q.addColorStop(1,'rgba('+n+',0)');x.fillStyle=q;x.fillRect(0,0,128,128);const h=new THREE.Sprite(new THREE.SpriteMaterial({map:o.t,transparent:true,opacity:.8*Math.min(1,b),depthWrite:false,blending:THREE.AdditiveBlending}));h.position.set(v.x,v.y,1);h.scale.setScalar(.6+1.3*b);grp.add(h);const p=new THREE.PointLight(col,.8*b,3);p.position.set(v.x,v.y,1.1);grp.add(p)}}
+if(c.type==='K'){legs(.2,.2);const tall=1.1;const s=cyl(.46,tall,c.blown?0x2b1a12:0x14305e,0,0,.15+tall/2,'z');shiny(cyl(.43,.05,metal,0,0,.16+tall,'z'));[0,Math.PI/3,-Math.PI/3].forEach(a=>{box(.62,.025,.02,0x6b737a,0,0,.2+tall,g).rotation.z=a});box(.05,.34,tall*.96,0xd9dde0,.455,0,.15+tall/2,g);print([f(c.val)+'µF',f(c.vmax)+'V'],.62,.34,0,-.2,.22+tall,'#14242e');if(c.blown){const top=add(new THREE.SphereGeometry(.4,20,12),0x8a7b6a,0,0,.18+tall,g);top.scale.z=.45;s.material.emissive.setHex(0xff2200);fx.push({k:'hot',m:s})}}
+if(c.type==='G'){legs(.62,.25);const body=shiny(cyl(.56,.85,c.blown?0x4a3a30:metal,0,0,.5,'z'));cyl(.58,.2,0x16181a,0,0,.12,'z');shiny(cyl(.3,.1,0x9aa5ab,0,0,.97,'z'));shiny(cyl(.07,.45,0xe8ecef,0,0,1.2,'z'));[[-.6,0xd32f2f],[.6,0x1b1b1b]].forEach(([x,col])=>box(.2,.14,.06,col,x,0,.28,g));[-.3,.3].forEach(y=>cyl(.07,.04,0x333333,0,y,1.03,'z'));
+const prop=new THREE.Group();prop.position.z=1.4;g.add(prop);cyl(.12,.14,0x222222,0,0,0,'z',prop);for(let i=0;i<3;i++){const arm=new THREE.Group();arm.rotation.z=i*2.094;prop.add(arm);const blade=add(new THREE.SphereGeometry(.3,16,10),0xff7a00,0,.4,0,arm);blade.scale.set(.6,1.35,.1);blade.rotation.y=.35}
+if(c.blown){body.material.emissive.setHex(0x661100);fx.push({k:'hot',m:body})}else if(e.V>.05*c.val)fx.push({k:'spin',m:prop,w:(e.d>0?-1:1)*14*e.V/c.val})}}
+// analisis: tegangan simpul
+function finder(){const p={};const r=i=>p[i]===undefined||p[i]===i?i:(p[i]=r(p[i]));return{r,u:(a,b)=>p[r(a)]=r(b)}}
+const closed=c=>(c.type==='S'&&c.on)||(c.type==='F'&&!c.blown)||c.type==='A';
+function nodal(){const t=C.flatMap(pins),ix=new Map(t.map((v,i)=>[v,i])),n=t.length,G=t.map(()=>Array(n+1).fill(0)),g=finder();
+const el=(a,b,r,E=0)=>{const i=ix.get(a),j=ix.get(b),y=1/r;G[i][i]+=y;G[j][j]+=y;G[i][j]-=y;G[j][i]-=y;G[i][n]+=E*y;G[j][n]-=E*y;g.u(a,b)};
+W.forEach(([a,b])=>el(a,b,2e-7));X().forEach(c=>{const[a,b]=tm(c);if(isLoad(c)){if(!c.blown)el(a,b,ohm(c))}else if(c.type==='V')el(a,b,RI,c.val);else if(isDi(c)){if(!c.blown)c.fw?el(a,b,rd(c),vf(c)):el(a,b,1e8)}else if(c.type==='K'){if(!c.blown)el(a,b,c.probe?.01:1e9)}else if(c.type==='M')el(a,b,1e9);else if(closed(c))el(a,b,2e-7)});
+const seen=new Set();t.forEach((v,i)=>{const k=g.r(v);if(!seen.has(k)){seen.add(k);G[i].fill(0);G[i][i]=1}});
+const elim=M=>{for(let i=0;i<n;i++){let m=i;for(let j=i+1;j<n;j++)if(Math.abs(M[j][i])>Math.abs(M[m][i]))m=j;[M[i],M[m]]=[M[m],M[i]];if(!M[i][i])continue;for(let j=0;j<n;j++)if(j!==i&&M[j][i]){const q=M[j][i]/M[i][i];for(let k=i;k<=n;k++)M[j][k]-=q*M[i][k]}}return M.map((row,i)=>row[i]?row[n]/row[i]:0)};
+const x=elim(G.map(a=>a.slice()));for(let p=0;p<2;p++){const d=elim(G.map(a=>[...a.slice(0,n),a[n]-a.slice(0,n).reduce((s,v,k)=>s+v*x[k],0)]));d.forEach((v,k)=>x[k]+=v)}
+const P={};t.forEach((v,i)=>P[v]=x[i]);return P}
+const zero=(x,e)=>Math.abs(x)<e?0:+x.toPrecision(4);
+const over=(c,e)=>c.blown?0:c.type==='F'?e.I/c.val:c.type==='R'?e.V*e.I/c.rating:c.type==='L'?e.V*e.I/(c.watt*1.69):c.type==='D'?e.I/c.val:c.type==='E'?Math.max(e.I/.02,-e.d/5):c.type==='K'?(e.d<-1||e.d>c.vmax*1.001?1.5:0):c.type==='G'?e.V/(c.val*1.5):0;
+function solve(){let P,el;C.forEach(c=>{if(isDi(c))c.fw=false});for(;;){for(let k=0;k<20;k++){P=nodal();let ch=false;C.forEach(c=>{if(!isDi(c)||c.blown)return;const d=P[c.id*2]-P[c.id*2+1],on=c.fw?d-vf(c)>-1e-6:d>vf(c)+1e-6;if(on!==!!c.fw){c.fw=on;ch=true}});if(!ch)break}el={};X().forEach(c=>{const[a,b]=tm(c),d=P[a]-P[b];let I=0;if(isLoad(c)){if(!c.blown)I=d/ohm(c)}else if(isDi(c)){if(!c.blown&&c.fw)I=(d-vf(c))/rd(c)}else if(c.type==='V')I=(c.val-d)/RI;else if(closed(c))I=d/2e-7;el[c.id]={V:zero(Math.abs(d),1e-6),I:zero(Math.abs(I),1e-6),s:I,d}});C.forEach(c=>{if(c.type!=='P')return;const a=el['p'+c.id+'a'],b=el['p'+c.id+'b'],d=P[c.id*2]-P[c.id*2+1];el[c.id]={V:zero(Math.abs(d),1e-6),I:Math.max(a.I,b.I),s:a.s,d,Va:a.V,Vb:b.V,P:a.V*a.I+b.V*b.I}});
+// fuse bereaksi lebih dulu, lalu resistor yang paling kelebihan beban
+const bad=C.filter(c=>over(c,el[c.id])>1.001).sort((a,b)=>(b.type==='F')-(a.type==='F')||over(b,el[b.id])-over(a,el[a.id]))[0];if(!bad)break;const e=el[bad.id];bad.why=bad.type==='K'?(e.d<0?'polaritas terbalik':'tegangan '+f(e.V)+' V melebihi '+f(bad.vmax)+' V'):bad.type==='E'&&e.d<0?'tegangan mundur '+f(e.V)+' V':bad.type==='E'?'arus '+fa(e.I)+' melebihi batas 20 mA, pasang resistor pembatas arus seri':bad.type==='D'?'arus '+fa(e.I)+' melebihi '+fa(bad.val):bad.type==='G'?'tegangan '+f(e.V)+' V jauh melebihi '+f(bad.val)+' V':bad.type==='L'?'tegangan '+f(e.V)+' V jauh melebihi rating '+f(bad.val)+' V':bad.type==='F'?'arus '+fa(e.I)+' melebihi '+fa(bad.val):'daya '+fw(e.V*e.I)+' melebihi '+WATT[bad.rating];bad.blown=true}
+C.forEach(c=>{if(c.type!=='K')return;c.tau=0;if(c.blown||!el[c.id].V)return;c.probe=true;const Q=nodal(),isc=Math.abs(Q[c.id*2]-Q[c.id*2+1])/.01;c.probe=false;if(isc>1e-9)c.tau=el[c.id].V/isc*c.val*1e-6});const iw=W.map(([a,b])=>zero((P[a]-P[b])/2e-7,1e-6)),src=C.filter(c=>c.type==='V'),short=src.some(c=>el[c.id].I>20);
+const nf=finder();W.forEach(([a,b])=>nf.u(a,b));C.forEach(c=>{if('SFA'.includes(c.type))nf.u(c.id*2,c.id*2+1)});const used=new Set(W.flat()),on=X().filter(c=>'VRLPDEGK'.includes(c.type)&&tm(c).every(t=>used.has(t))),N=new Set(on.flatMap(c=>tm(c).map(t=>nf.r(t)))).size,B=on.length,L=B&&N?B-N+1:0;
+res={P,el,iw,short,B,N,L,I:0,Vs:0,Rt:null,bat:'',kind:'Belum ada baterai'};if(src.length)classify(src);findLoops()}
+function reduce(E,s,t){E=E.filter(e=>e[0]!==e[1]);let ser=0,par=0,go=true;
+while(go){go=false;const deg={};E.forEach(e=>e.forEach(v=>(deg[v]=deg[v]||[]).push(e)));
+const dead=Object.keys(deg).find(v=>+v!==s&&+v!==t&&deg[v].length===1);if(dead){E=E.filter(e=>e!==deg[dead][0]);go=true;continue}
+for(let i=0;i<E.length&&!go;i++)for(let j=i+1;j<E.length;j++){const[a,b]=E[i],[c,d]=E[j];if((a===c&&b===d)||(a===d&&b===c)){E.splice(j,1);par=go=true;break}}
+if(go)continue;for(const k in deg){const v=+k,es=deg[k];if(v===s||v===t||es.length!==2)continue;const[p,q]=es.map(e=>e[0]===v?e[1]:e[0]);E=E.filter(e=>!es.includes(e));if(p!==q)E.push([p,q]);ser=go=true;break}}
+return!E.length?'terbuka':E.length>1?'kompleks':ser&&par?'gabungan':par?'paralel':'seri'}
+function classify(src){const g=finder();W.forEach(([a,b])=>g.u(a,b));C.forEach(c=>{if(closed(c))g.u(c.id*2,c.id*2+1)});
+const edge=c=>tm(c).map(t=>g.r(t)),rs=X().filter(c=>(isLoad(c)||(isDi(c)&&res.el[c.id].I))&&!c.blown).map(edge),bs=src.map(edge),rn=new Set(rs.flat()),port=[...new Set(bs.flat())].filter(v=>rn.has(v));
+if(bs.some(e=>e[0]===e[1])){res.kind='Hubung singkat';return}
+if(port.length!==2){res.kind=port.length>2?'Jaringan kompleks':'Rangkaian terbuka';return}
+const[s,t]=port,r=reduce(rs,s,t),b=src.length>1?reduce(bs,s,t):'';
+res.kind={terbuka:'Rangkaian terbuka',kompleks:'Jaringan kompleks',gabungan:'Gabungan seri-paralel',paralel:'Paralel',seri:'Seri'}[r];
+res.bat=b?'Susunan baterai: '+(b==='gabungan'?'gabungan seri-paralel':b):'';
+res.Vs=Math.abs(res.P[src.length?C.flatMap(pins).find(v=>g.r(v)===s):0]-res.P[C.flatMap(pins).find(v=>g.r(v)===t)]);
+const raw=Math.abs(src.reduce((a,c)=>a+(g.r(c.id*2)===s?res.el[c.id].s:g.r(c.id*2+1)===s?-res.el[c.id].s:0),0));res.I=zero(raw,1e-6);res.Rt=res.I&&!res.short&&!C.some(c=>isDi(c)||c.type==='K')?+(res.Vs/raw).toPrecision(4):null}
+// arus loop: cari loop terkecil (searah jarum jam), lalu cocokkan dengan arus cabang
+let showDir=true,showLoop=true;
+const LC=['#e53935','#1d5fd1','#2e7d32','#8e24aa','#ef6c00','#00838f'];
+function wirePts([a,b]){const p=term(a),q=term(b),h=hz(byId(owner(a)));return[p,h?[q[0],p[1]]:[p[0],q[1]],q]}
+function findLoops(){const all=X(),br=all.filter(c=>c.type==='V'||c.type==='K'||isLoad(c)||isDi(c)),E=[...W.map(w=>({a:w[0],b:w[1],pts:wirePts(w)})),...all.filter(c=>c.type!=='M').map(c=>{const[a,b]=tm(c);return{a,b,c,pts:[term(a),term(b)]}})],adj={};
+E.forEach(e=>{(adj[e.a]=adj[e.a]||[]).push([e.b,e]);(adj[e.b]=adj[e.b]||[]).push([e.a,e])});const cand=[];
+for(const s in adj){const v=+s,par={[v]:null},q=[v];for(const x of q)for(const[y,e]of adj[x])if(!(y in par)){par[y]=[x,e];q.push(y)}
+const path=x=>{const p=[];while(par[x]){p.push({from:par[x][0],to:x,e:par[x][1]});x=par[x][0]}return p.reverse()};
+for(const e of E){if(!(e.a in par))continue;const A=path(e.a),B=path(e.b);if(A.some(s=>s.e===e)||B.some(s=>s.e===e))continue;const seen=new Set(A.map(s=>s.to));if(B.some(s=>seen.has(s.to)))continue;
+const cyc=[...A,{from:e.a,to:e.b,e},...B.reverse().map(s=>({from:s.to,to:s.from,e:s.e}))];let mask=0n,pts=[];cyc.forEach(s=>{const i=br.indexOf(s.e.c);if(i>=0)mask|=1n<<BigInt(i);const p=s.from===s.e.a?s.e.pts:[...s.e.pts].reverse();pts.push(...p.slice(0,-1))});if(!mask)continue;
+let A2=0,cx=0,cy=0;pts.forEach((p,i)=>{const n=pts[(i+1)%pts.length],k=p[0]*n[1]-n[0]*p[1];A2+=k;cx+=(p[0]+n[0])*k;cy+=(p[1]+n[1])*k});cand.push({cyc,mask,pts,A2,cx,cy})}}
+cand.sort((a,b)=>Math.abs(a.A2)-Math.abs(b.A2)||a.cyc.length-b.cyc.length);const basis=[],L=[];
+for(const c of cand){let m=c.mask;for(const b of basis)if(m&b.bit)m^=b.m;if(m){basis.push({m,bit:m&-m});L.push(c)}}
+L.forEach(l=>{const flat=Math.abs(l.A2)<1;l.x=flat?l.pts.reduce((a,p)=>a+p[0],0)/l.pts.length:l.cx/(3*l.A2);l.y=flat?l.pts.reduce((a,p)=>a+p[1],0)/l.pts.length:l.cy/(3*l.A2);
+const dist=(p,i)=>{const n=l.pts[(i+1)%l.pts.length],dx=n[0]-p[0],dy=n[1]-p[1],t=Math.max(0,Math.min(1,((l.x-p[0])*dx+(l.y-p[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(l.x-p[0]-t*dx,l.y-p[1]-t*dy)};
+l.r=Math.max(16,Math.min(42,.65*Math.min(...l.pts.map(dist))));l.v=br.map(c=>{const s=l.cyc.find(s=>s.e.c===c);return s?(s.from===s.e.a?1:-1)*(l.A2<0?-1:1):0})});
+L.sort((a,b)=>a.x-b.x||a.y-b.y);
+const ic=br.map(c=>c.type==='V'?-res.el[c.id].s:res.el[c.id].s),n=L.length,M=L.map(a=>[...L.map(b=>a.v.reduce((t,x,i)=>t+x*b.v[i],0)),a.v.reduce((t,x,i)=>t+x*ic[i],0)]);
+for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(j!==i){const q=M[j][i]/M[i][i];for(let k=i;k<=n;k++)M[j][k]-=q*M[i][k]}
+L.forEach((l,i)=>l.I=zero(M[i][n]/M[i][i],1e-6));res.loops=L;
+res.expr=br.map((c,i)=>{const t=L.map((l,k)=>[l.v[i],k]).filter(a=>a[0]);if(!t.length)return null;const g=t[0][0];return[nm(c),t.map(([s,k],j)=>(j?(s*g>0?' + ':' − '):'')+'I'+(k+1)).join('')]}).filter(Boolean)}
+const sI=i=>(i<0?'−':'')+fa(Math.abs(i));
+const arrow=(x,y,a,s=9)=>'M'+[[s,0],[-s,-s*.75],[-s,s*.75]].map(([u,v])=>(x+u*Math.cos(a)-v*Math.sin(a))+' '+(y+u*Math.sin(a)+v*Math.cos(a))).join(' L')+'Z';
+function wireArrow(i){const I=res.iw[i];if(!I||res.short)return null;let p=wirePts(W[i]);if(I<0)p.reverse();const len=k=>Math.hypot(p[k+1][0]-p[k][0],p[k+1][1]-p[k][1]),k=len(0)>=len(1)?0:1;if(len(k)<14)return null;
+const[a,b]=[p[k],p[k+1]];return{x:(a[0]+b[0])/2,y:(a[1]+b[1])/2,a:Math.atan2(b[1]-a[1],b[0]-a[0])}}
+function loopShape(l){const e=Math.PI*1.3,a=-Math.PI*.3,pts=[...Array(25)].map((_,i)=>{const t=a+(e-a)*i/24;return(l.x+l.r*Math.cos(t))+' '+(l.y+l.r*Math.sin(t))});return{line:'M'+pts.join(' L'),head:arrow(l.x+l.r*Math.cos(e),l.y+l.r*Math.sin(e),e+Math.PI/2,7)}}
+const loopTables=()=>res.loops.length?table([['Arus loop (searah jarum jam)','Nilai'],...res.loops.map((l,i)=>['I'+(i+1),res.short?'—':sI(l.I)])])+table([['Komponen','Arus cabang'],...res.expr]):'';
+// gambar skema (dipakai SVG dan jobsheet)
+const poly=(c,p)=>'M'+p.map(q=>tp(c,...q).join(' ')).join(' L');
+function symbol(c){const a=p=>poly(c,p),lead=(x,y)=>a([[-48,0],[x,0]])+a([[y,0],[48,0]]);
+if(c.type==='R')return c.blown?lead(-27,27)+a([[-27,0],[-20,-11],[-10,9],[-5,-3]])+a([[5,5],[10,-9],[20,11],[27,0]]):lead(-27,27)+a([[-27,0],[-22,-11],[-13,11],[-4,-11],[5,11],[14,-11],[23,11],[27,0]]);
+if(c.type==='L'){const o=[...Array(25)].map((_,i)=>[19*Math.cos(i*Math.PI/12),19*Math.sin(i*Math.PI/12)]);return lead(-19,19)+a(o)+(c.blown?a([[-13,-13],[-4,-4]])+a([[5,5],[13,13]]):a([[-13,-13],[13,13]]))+a([[-13,13],[13,-13]])}
+if(c.type==='V')return lead(-8,8)+a([[-8,-22],[-8,22]])+a([[8,-11],[8,11]])+a([[7,-11],[7,11]]);
+if(c.type==='S')return lead(-20,20)+a([[-20,0],c.on?[20,0]:[13,-24]]);
+if(c.type==='P'){const x=-27+54*c.pos;return a([[-44,44],[-44,0],[-27,0],[-22,-11],[-13,11],[-4,-11],[5,11],[14,-11],[23,11],[27,0],[44,0],[44,44]])+a([[0,44],[0,26],[x,26],[x,13]])+a([[x-5,20],[x,13],[x+5,20]])}
+if(isDi(c))return lead(-12,12)+a([[-12,-14],[12,0],[-12,14],[-12,-14]])+a([[12,-15],[12,15]])+(c.type==='E'?a([[0,-16],[12,-28]])+a([[10,-12],[22,-24]]):'');
+if(c.type==='K')return lead(-6,6)+a([[-6,-20],[-6,20]])+a([[6,-20],[6,20]]);
+if(c.type==='G')return lead(-20,20)+a([...Array(25)].map((_,i)=>[20*Math.cos(i*Math.PI/12),20*Math.sin(i*Math.PI/12)]));
+if(c.type==='A'||c.type==='M')return lead(-20,20)+a([...Array(25)].map((_,i)=>[20*Math.cos(i*Math.PI/12),20*Math.sin(i*Math.PI/12)]));
+return lead(-24,24)+a([[-24,-11],[24,-11],[24,11],[-24,11],[-24,-11]])+(c.blown?a([[-24,0],[-7,0]])+a([[7,0],[24,0]]):a([[-24,0],[24,0]]))}
+function wireD(w){const [a,b]=w,p=term(a),q=term(b),h=hz(byId(owner(a))),base=h?[q[0],p[1]]:[p[0],q[1]],o=w[2]||[0,0],m=[base[0]+o[0],base[1]+o[1]];return'M'+p.join(' ')+' Q'+m.join(' ')+' '+q.join(' ')}
+const spec=c=>c.base?'bagian pin '+(c.h?'2-3':'1-2'):c.type==='P'?f(c.val)+' Ω ('+Math.round(c.pos*100)+'%)':c.type==='D'?'1N4007':c.type==='E'?(LAMPC.find(a=>a[0]===c.color)||[0,''])[1]:c.type==='K'?f(c.val)+' µF / '+f(c.vmax)+' V':c.type==='G'?f(c.val)+' V, '+f(c.watt)+' W':c.type==='L'?f(c.val)+' V, '+f(c.watt)+' W':c.type==='R'?f(c.val)+' Ω, '+WATT[c.rating]+(isCer(c)?' keramik':' aksial'):UNIT[c.type]?f(c.val)+' '+UNIT[c.type]:c.type==='S'?(c.on?'ON':'OFF'):'digital';
+const reading=c=>{if(hidden())return c.type==='A'?'? A':c.type==='M'?'? V':'? V | ? A';const e=res.el[c.id],i=res.short?'—':fa(e.I);return c.type==='P'?'V2-1 '+f(e.Va)+' V | '+i:c.type==='A'?i:c.type==='M'?f(e.V)+' V':f(e.V)+' V | '+i};
+const head=c=>nm(c)+(c.type==='A'||c.type==='M'?'':c.type==='R'?' '+f(c.val)+'Ω '+WATT[c.rating].replace(' ',''):' '+spec(c))+(c.blown?(c.type==='R'?' TERBAKAR':' RUSAK'):'');
+function labels(c){if(c.type==='P')return[[head(c),c.x,c.y-38,'middle','#14242e'],[reading(c),c.x,c.y-20,'middle','#1d5fd1']];const v=c.rot%2,x=v?c.x+28:c.x,y=v?c.y-4:c.y-28,y2=v?c.y+15:c.y+40,a=v?'start':'middle';return[[head(c),x,y,a,c.blown?'#c62828':'#14242e'],[reading(c),x,y2,a,c.type==='A'||c.type==='M'?'#0a7a35':'#1d5fd1']]}
+function damage(c){const{x,y}=c;let h=`<g pointer-events="none"><circle class="glow" cx="${x}" cy="${y}" r="34" fill="url(#hot)"/>`;
+if(c.type==='R')h+=`<ellipse cx="${x}" cy="${y}" rx="${c.rot%2?9:20}" ry="${c.rot%2?20:9}" fill="#1b100c" opacity=".85"/>`;
+for(let i=0;i<7;i++){const a=i*.9;h+=`<path class="glow" d="M${x+14*Math.cos(a)} ${y+14*Math.sin(a)}l${14*Math.cos(a+.3)} ${14*Math.sin(a+.3)}l${8*Math.cos(a-.4)} ${8*Math.sin(a-.4)}" stroke="${i%2?'#ffb300':'#ff1700'}" stroke-width="2.5" fill="none"/>`}
+for(let i=0;i<4;i++)h+=`<circle cx="${x+i*5-8}" cy="${y}" r="7" fill="#555" opacity="0"><animate attributeName="cy" values="${y};${y-70}" dur="2s" begin="${-i*.5}s" repeatCount="indefinite"/><animate attributeName="r" values="5;17" dur="2s" begin="${-i*.5}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".6;0" dur="2s" begin="${-i*.5}s" repeatCount="indefinite"/></circle>`;return h+'</g>'}
+function render(){solve();let h='<defs><radialGradient id="hot"><stop offset="0" stop-color="#ffea00"/><stop offset=".4" stop-color="#ff2a00"/><stop offset="1" stop-color="#ff0000" stop-opacity="0"/></radialGradient></defs>'+W.map((w,i)=>`<path d="${wireD(w)}" fill="none" stroke="${sel==='w'+i?'#ff9800':'#37474f'}" stroke-width="4"/><path d="${wireD(w)}" data-w="${i}" fill="none" stroke="transparent" stroke-width="20"/>`).join(''),fx='';
+C.forEach(c=>{const m=c.type==='A'||c.type==='M';if((c.type==='L'||c.type==='E')&&bright(c)>.001){const b=Math.min(1,bright(c)),k=c.color==='#ffffff'?'#fff3a0':c.color;h+=`<radialGradient id="lg${c.id}"><stop offset="0" stop-color="${k}"/><stop offset="1" stop-color="${k}" stop-opacity="0"/></radialGradient><circle cx="${c.x}" cy="${c.y}" r="${24+26*b}" fill="url(#lg${c.id})" opacity="${Math.max(.25,b)}" pointer-events="none"/>`}h+=`<g data-c="${c.id}" style="cursor:move"><rect x="${c.x-(c.rot%2?24:40)}" y="${c.y-(c.rot%2?40:24)}" width="${c.rot%2?48:80}" height="${c.rot%2?80:48}" rx="8" fill="${sel===c.id?'#ffe9b3':'transparent'}"/><path d="${symbol(c)}" fill="none" stroke="${c.blown?'#c62828':m?'#0a7a35':'#14242e'}" stroke-width="3.5"/>${m?`<text x="${c.x}" y="${c.y+7}" text-anchor="middle" font-size="20" font-weight="700" fill="#0a7a35">${c.type==='A'?'A':'V'}</text>`:''}${c.type==='G'?`<text x="${c.x}" y="${c.y+7}" text-anchor="middle" font-size="20" font-weight="700">M</text>`:''}</g>`+('EKDG'.includes(c.type)?`<text x="${tp(c,-32,-12)[0]}" y="${tp(c,-32,-12)[1]+5}" text-anchor="middle" font-size="17" fill="#d32f2f">+</text>`:'')+labels(c).map(t=>`<text x="${t[1]}" y="${t[2]}" text-anchor="${t[3]}" fill="${t[4]}" font-size="13" font-weight="700" pointer-events="none">${t[0]}</text>`).join('');
+if(c.type==='V'){const[x,y]=tp(c,-24,-24),[p,q]=tp(c,24,-24);h+=`<text x="${x}" y="${y+6}" font-size="22" fill="#d32f2f" text-anchor="middle">+</text><text x="${p}" y="${q+6}" font-size="22" text-anchor="middle">−</text>`}
+if(c.blown)fx+=damage(c);
+pins(c).forEach((t,s)=>{const[x,y]=term(t);if(c.type==='P'){const[m,n]=tp(c,[-44,0,44][s],66);h+=`<text x="${m}" y="${n+5}" text-anchor="middle" font-size="13" font-weight="700">${s+1}</text>`}h+=`<circle cx="${x}" cy="${y}" r="8" fill="${pend===t?'#ff9800':c.type==='V'?(s?'#1b1b1b':'#d32f2f'):'#fff'}" stroke="#14242e" stroke-width="3"/><circle data-t="${t}" cx="${x}" cy="${y}" r="21" fill="transparent"/>`})});
+if(showDir)W.forEach((w,i)=>{const a=wireArrow(i);if(a)h+=`<path d="${arrow(a.x,a.y,a.a)}" fill="#ff8f00" stroke="#5d3200" pointer-events="none"/>`});
+if(showLoop&&!hidden())res.loops.forEach((l,i)=>{const d=loopShape(l),c=LC[i%6];h+=`<g pointer-events="none"><path d="${d.line}" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="8 4">${l.I&&!res.short?`<animate attributeName="stroke-dashoffset" values="${l.I>0?'24;0':'0;24'}" dur="1s" repeatCount="indefinite"/>`:''}</path><path d="${d.head}" fill="${c}"/><text x="${l.x}" y="${l.y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="${c}">I${i+1}</text></g>`});
+$('pad').innerHTML=h+fx;panel();output();report();record();try{localStorage.setItem('rangkaian2',JSON.stringify({C,W,nid}))}catch(e){}}
+const volts=d=>C.forEach(c=>{if(c.type==='V')c.val=Math.max(1,c.val+d)});
+const repair=()=>C.forEach(c=>{c.blown=false;c.why=''});
+function panel(){const p=$('bsel');p.innerHTML='';const btn=(t,fn)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{fn();render()};p.append(b)};
+if(typeof sel==='string'){p.append('Kabel dipilih ');btn('Hapus kabel',()=>{W.splice(+sel.slice(1),1);sel=null});return}const c=byId(sel);if(!c)return;p.append(NAME[c.type]+' '+nm(c)+' ');
+if(UNIT[c.type]){const i=document.createElement('input');i.type='number';i.step='any';i.value=c.val;i.setAttribute('aria-label','Nilai '+UNIT[c.type]);i.onchange=()=>{const v=parseFloat(i.value);if(v>0&&isFinite(v)){c.val=v;if(c.type!=='V')c.blown=false}else $('bhint').textContent='Nilai harus lebih besar dari 0.';render()};p.append(i,UNIT[c.type])}
+const field=(label,key,unit)=>{const i=document.createElement('input');i.type='number';i.step='any';i.value=c[key]||7;i.setAttribute('aria-label',label);i.onchange=()=>{const v=parseFloat(i.value);if(v>0&&isFinite(v)){c[key]=v;if(c.type==='L')c.blown=false}render()};p.append(label+' ',i,unit)};
+if(c.type==='V')field('Kapasitas','ah','Ah');
+if(c.type==='P'){
+ const wrap=document.createElement('div');wrap.style.cssText='display:flex;flex-direction:column;gap:3px;min-width:220px';
+ const top=document.createElement('b');top.textContent='Putar potensiometer: '+Math.round(c.pos*100)+'%';
+ const i=document.createElement('input');i.type='range';i.min=0;i.max=100;i.step=1;i.value=Math.round(c.pos*100);i.setAttribute('aria-label','Posisi potensiometer, kiri 0 persen dan kanan 100 persen');
+ i.oninput=()=>{c.pos=+i.value/100;top.textContent='Putar potensiometer: '+i.value+'%';if(!box3.hidden){build3();$('b3msg').textContent='P1 GND (−) | P2 Wiper (keluaran) | P3 VCC (+) · Posisi '+i.value+'%'}};
+ i.onchange=()=>{c.pos=+i.value/100;c.blown=false;render();if(!box3.hidden)build3()};
+ const ends=document.createElement('div');ends.style.cssText='display:flex;justify-content:space-between;font-size:12px';ends.innerHTML='<span>← Kiri 0% (P1)</span><span>Kanan 100% (P3) →';
+ wrap.append(top,i,ends);p.append(wrap);
+ const pin=document.createElement('small');pin.textContent='Standar poros menghadap Anda: Pin 1 kiri = GND/−, Pin 2 tengah = Wiper/output, Pin 3 kanan = VCC/+';pin.style.cssText='flex-basis:100%;font-weight:700';p.append(pin)
+}
+if(c.type==='K')field('Tegangan kerja','vmax','V');
+if(c.type==='G')field('Daya','watt','W');
+if(c.type==='E'){const info=document.createElement('small');info.style.cssText='flex-basis:100%;font-weight:700';info.textContent='LED merah 5 mm: Vf nominal 2,0 V (1,8–2,2 V), arus maksimum 20 mA, tegangan balik maksimum 5 V. Gunakan resistor pembatas arus seri.';p.append(info);const s=document.createElement('select');s.setAttribute('aria-label','Warna LED');LAMPC.forEach(([v,n])=>s.add(new Option(n,v)));s.value=c.color;s.onchange=()=>{c.color=s.value;c.blown=false;render()};p.append(s)}
+if(c.type==='L'){field('Tegangan','val','V');field('Daya','watt','W');const s=document.createElement('select');s.setAttribute('aria-label','Warna lampu');LAMPC.forEach(([v,n])=>s.add(new Option(n,v)));s.value=c.color;s.onchange=()=>{c.color=s.value;render()};p.append(s)}
+if(c.type==='R'){const s=document.createElement('select');s.setAttribute('aria-label','Rating daya');[['Aksial',[.125,.25,.5,1,2,3]],['Keramik / Kapur',[5,10,15,20,25,50]]].forEach(([n,l])=>{const g=document.createElement('optgroup');g.label=n;l.forEach(w=>g.append(new Option(WATT[w],w)));s.append(g)});s.value=c.rating;p.append(isCer(c)?'Keramik, tulisan badan: '+cerMark(c.rating,c.val)+' ':'Aksial, gelang: '+bands(c.val).text+' ');s.onchange=()=>{c.rating=+s.value;c.blown=false;render()};p.append(s)}
+if(c.type==='V'){btn('−3 V',()=>c.val=Math.max(1,c.val-3));btn('+3 V',()=>c.val+=3)}
+if(c.type==='S')btn(c.on?'Matikan (OFF)':'Hidupkan (ON)',()=>c.on=!c.on);if(c.blown)btn(c.type==='F'?'Ganti fuse':c.type==='L'?'Ganti lampu':c.type==='R'?'Ganti resistor':'Ganti komponen',()=>c.blown=false);
+btn('Putar',()=>c.rot=(c.rot+1)%4);btn('Hapus',()=>{W=W.filter(w=>owner(w[0])!==c.id&&owner(w[1])!==c.id);C=C.filter(o=>o!==c);sel=pend=null})}
+const table=r=>'<table style="border-collapse:collapse;width:100%">'+r.map((a,i)=>'<tr>'+a.map(v=>i?'<td>'+v+'</td>':'<th>'+v+'</th>').join('')+'</tr>').join('')+'</table>';
+function warn(){const b=C.filter(c=>c.blown).map(c=>nm(c)+(c.type==='R'?' terbakar: ':' putus: ')+(hidden()?'(rincian terbuka setelah menjawab)':c.why));return(res.short?'HUBUNG SINGKAT! Periksa: amperemeter harus seri, baterai paralel harus sama tegangan. ':'')+(b.length?'OVER CURRENT! '+b.join('; ')+'.':'')}
+function rows(){return C.map(c=>{const e=res.el[c.id];return[nm(c),spec(c)+(c.blown?' (rusak)':''),f(e.V)+' V',res.short?'—':fa(e.I),res.short||c.type==='M'?'—':fw(e.P??e.V*e.I)]})}
+const summary=()=>[res.bat,res.Rt?'Tegangan sumber = '+f(res.Vs)+' V, resistansi total = '+f(Math.round(res.Rt*100)/100)+' Ω, arus total = '+fa(res.I):''].filter(Boolean);
+function output(){if(hidden())return sheetForm();$('bout').dataset.sig='';$('bout').innerHTML='<h2>'+res.kind+'</h2>'+(warn()?'<p role="alert" style="color:#e53935"><b>'+warn()+'</b></p>':'')+'<p>B (baterai + komponen) = '+res.B+', N (simpul antar baterai dan komponen) = '+res.N+'<br>Loop: L = (B − N) + 1 = ('+res.B+' − '+res.N+') + 1 = '+res.L+summary().map(t=>'<br>'+t).join('')+'</p>'+table([['Komponen','Nilai','Tegangan','Arus','Daya'],...rows()])+lampTables()+compTables()+'<h2>Jumlah arus loop: '+res.loops.length+'</h2>'+loopTables()+(C.some(c=>c.type==='R')?'<h2>Penanda resistor</h2>'+table([['Resistor','Warna gelang / tulisan badan'],...C.filter(c=>c.type==='R').map(c=>[nm(c)+' = '+f(c.val)+' Ω',isCer(c)?'Keramik: '+cerMark(c.rating,c.val):'Aksial: '+bands(c.val).text])]):'')+'<small>Panah oranye: arah arus sebenarnya (konvensional, dari + ke −). Nilai loop negatif berarti arahnya berlawanan jarum jam.</small>'}
+// interaksi papan
+const pad=$('pad'),pt=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(pad.getScreenCTM().inverse());return[p.x,p.y]};let drag;
+pad.onpointerdown=e=>{const t=e.target.closest('[data-t],[data-c],[data-w]');if(!t){sel=pend=null;return render()}
+if(t.dataset.t){const n=+t.dataset.t;if(pend===null){pend=n;$('bhint').textContent='Terminal dipilih. Ketuk terminal tujuan.'}else{if(pend!==n&&!W.some(w=>w.includes(pend)&&w.includes(n)))W.push([pend,n]);pend=null;hint()}sel=null}
+else if(t.dataset.w!==undefined){const i=+t.dataset.w;sel='w'+i;pend=null;const [a,b]=W[i],p=term(a),q=term(b),h=hz(byId(owner(a))),base=h?[q[0],p[1]]:[p[0],q[1]],o=W[i][2]||[0,0];drag={wire:i,dx:0,dy:0,base,off:[...o]};const [x,y]=pt(e);drag.dx=x-(base[0]+o[0]);drag.dy=y-(base[1]+o[1]);pad.setPointerCapture(e.pointerId)}else{const c=byId(+t.dataset.c),[x,y]=pt(e);sel=c.id;pend=null;drag={c,dx:x-c.x,dy:y-c.y};pad.setPointerCapture(e.pointerId)}render()};
+pad.onpointermove=e=>{if(!drag)return;const[x,y]=pt(e);if(drag.wire!==undefined){const w=W[drag.wire];w[2]=[Math.round((x-drag.dx-drag.base[0])*10)/10,Math.round((y-drag.dy-drag.base[1])*10)/10];render();return}const s=(v,m)=>Math.max(55,Math.min(m-55,Math.round((v)/10)*10));drag.c.x=s(x-drag.dx,600);drag.c.y=s(y-drag.dy,480);render()};
+pad.onpointerup=pad.onpointercancel=()=>{if(!drag)return;drag=null;render()};
+function hint(){$('bhint').textContent='Seret komponen untuk memindah. Seret kabel untuk mengatur jalur lengkungnya tanpa melepas terminal. Ketuk dua terminal (bulatan) untuk memasang kabel.'}
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const n=C.length,c=make(b.dataset.add,150+(n%4)*100,160+(Math.floor(n/4)%4)*80);sel=c.id;render()});
+document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{example(b.dataset.ex);render()});
+$('bclr').onclick=()=>{C=[];W=[];sel=pend=null;render()};
+const nav=l=>{$('lesson').hidden=!l;$('bld').hidden=l;$('nL').classList.toggle('p',l);$('nB').classList.toggle('p',!l);if(!l){stopVoice();setPlay(false);if(stream)$('ar').click()}dispatchEvent(new Event('resize'))};
+$('nB').onclick=()=>nav(false);$('nL').onclick=()=>nav(true);
+// 3D AR dari hasil rancangan
+const box3=$('b3d'),R2=new THREE.WebGLRenderer({antialias:true,alpha:true});R2.setPixelRatio(Math.min(devicePixelRatio,2));R2.domElement.className='gl';R2.domElement.style.zIndex=1;box3.appendChild(R2.domElement);
+const sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(45,1,.1,200);sc.add(new THREE.HemisphereLight(0xffffff,0x556677,.9));let grp,flow=[],cs,zm=1,ax=0,ay=0,last=0;
+const P3=([x,y],z)=>new THREE.Vector3((x-300)/55,(240-y)/55,z);
+let fx=[];
+function build3(){if(grp){grp.traverse(o=>{o.geometry&&o.geometry.dispose();if(o.material){o.material.map&&o.material.map.dispose();o.material.dispose()}});sc.remove(grp)}grp=new THREE.Group();sc.add(grp);flow=[];fx=[];knobs=[];
+box(11.2,9,.2,0xcfd8dc,0,0,-.3,grp);
+C.forEach(c=>{const v=P3([c.x,c.y],0),g=new THREE.Group();g.position.copy(v);g.rotation.z=-c.rot*Math.PI/2;grp.add(g);box(1.5,.7,.1,0xffffff,0,0,-.12,g);const cyl=(r,h,col,x)=>{const m=rod(r,h,col,x,0,.15,g);m.rotation.z=Math.PI/2;return m};
+if(c.type==='R'&&isCer(c)){const k=ceramic(g);k.position.z=.2;k.userData.set(c.rating,c.val);if(c.blown){const b=k.userData.body;b.material.color.setHex(0x2a1a12);b.material.emissive.setHex(0xff2200);fx.push({k:'hot',m:b})}}
+if(c.type==='R'&&!isCer(c)){const s=1+c.rating*.25,body=cyl(.17*s,.9,c.blown?0x1a0f0a:0xe3c48f,0);if(c.blown){body.material.emissive.setHex(0xff2200);fx.push({k:'hot',m:body})}else bands(c.val).hex.forEach((col,i)=>cyl(.176*s,.08,col,[-.3,-.16,-.02,.31][i]))}
+if(c.type==='L')lamp3d(c,g,v);
+if('PDEKG'.includes(c.type))comp3d(c,g,v);
+if(c.type==='V'){box(.9,.65,.5,0x1d5fd1,0,0,.15,g);cyl(.14,.2,0xd32f2f,-.55);cyl(.14,.2,0x1b1b1b,.55)}
+if(c.type==='F'){const m=cyl(.2,.9,c.blown?0x3a2a22:0xbfe9ff,0);m.material.transparent=true;m.material.opacity=c.blown?.8:.45;cyl(.22,.18,0x9aa5ab,-.45);cyl(.22,.18,0x9aa5ab,.45);if(c.blown){m.material.emissive.setHex(0xff2200);fx.push({k:'hot',m})}else cyl(.03,.8,0x444444,0)}
+if(c.type==='S'){const base=box(1,.45,.2,0x263238,0,0,.05,g);base.userData.switchId=c.id;const lv=new THREE.Group();lv.position.set(-.3,0,.25);lv.rotation.z=c.on?0:.8;lv.userData.switchId=c.id;g.add(lv);const handle=box(.65,.14,.14,0xff9800,.32,0,0,lv);handle.userData.switchId=c.id;const hit=box(1.45,1.05,.12,0xffffff,0,0,.34,g);hit.material.transparent=true;hit.material.opacity=0;hit.material.depthWrite=false;hit.userData.switchId=c.id;}
+if(c.type==='A'||c.type==='M'){box(1.25,.8,.35,c.type==='A'?0xf2b600:0x1d5fd1,v.x,v.y,.1,grp);sign((c.type==='A'?'A ':'V ')+reading(c),v.x,v.y,1.15,.55,grp,'#062b12','#5dff8a')}
+pins(c).forEach((t,s)=>{const p=P3(term(t),0);ball(.14,c.type==='V'?(s?0x1b1b1b:0xd32f2f):0xf2b600,p.x,p.y,.1,grp)});
+const l=sign('',v.x+(c.rot%2?1.05:0),v.y+(c.rot%2?0:.75),1.5,.55,grp);l.set(head(c),c.type==='A'||c.type==='M'?'':reading(c));
+if(c.blown){const part=(r,col,o)=>{const m=ball(r,col,v.x,v.y,.5,grp);m.material.transparent=true;m.material.opacity=o;m.material.depthWrite=false;m.material.emissive.setHex(col===0x666666?0x222222:col);return m};
+fx.push({k:'glow',m:part(.65,0xff2200,.35)});for(let i=0;i<7;i++)fx.push({k:'smoke',i,x:v.x,y:v.y,m:part(.18,0x666666,.5)});for(let i=0;i<10;i++)fx.push({k:'spark',i,x:v.x,y:v.y,m:part(.05,0xffcc00,1)})}});
+const root=finder();W.forEach(([a,b])=>root.u(a,b));C.forEach(c=>{if(closed(c))root.u(c.id*2,c.id*2+1)});const pos=new Set(C.filter(c=>c.type==='V').map(c=>root.r(c.id*2))),neg=new Set(C.filter(c=>c.type==='V').map(c=>root.r(c.id*2+1)));
+W.forEach(([a,b,off],i)=>{const p=term(a),q=term(b),h=hz(byId(owner(a))),base=h?[q[0],p[1]]:[p[0],q[1]],o=off||[0,0],m=[base[0]+o[0],base[1]+o[1]],path=new THREE.QuadraticBezierCurve3(P3(p,.1),P3(m,.3),P3(q,.1));
+const k=root.r(a),col=neg.has(k)&&!pos.has(k)?0x1b1b1b:pos.has(k)?0xd32f2f:0x1d5fd1;const tube=add(new THREE.TubeGeometry(path,48,.055,8),col,0,0,0,grp);tube.userData.wireId=i;const hit=add(new THREE.TubeGeometry(path,48,.19,8),0xffffff,0,0,0,grp);hit.material.transparent=true;hit.material.opacity=0;hit.material.depthWrite=false;hit.userData.wireId=i;const I=res.short?0:res.iw[i];if(I)flow.push({path,I,s:0,d:[0,1,2].map(()=>ball(.085,0xffee58,0,0,0,grp))})});
+if(showDir)W.forEach((w,k)=>{const a=wireArrow(k);if(!a)return;const v=P3([a.x,a.y],.42),m=add(new THREE.ConeGeometry(.16,.38,16),0xff8f00,v.x,v.y,v.z,grp);m.rotation.z=-a.a-Math.PI/2});
+if(showLoop&&!hidden())res.loops.forEach((l,k)=>{const v=P3([l.x,l.y],.55),c=parseInt(LC[k%6].slice(1),16),g=new THREE.Group(),rr=l.r/55,a=Math.PI*.4;g.position.copy(v);grp.add(g);
+add(new THREE.TorusGeometry(rr,.045,8,48,Math.PI*1.65),c,0,0,0,g).rotation.z=a;add(new THREE.ConeGeometry(.13,.28,14),c,rr*Math.cos(a),rr*Math.sin(a),0,g).rotation.z=a+Math.PI;
+sign('I'+(k+1),v.x,v.y,.75,.4,grp).set('I'+(k+1),res.short?'':sI(l.I));if(l.I&&!res.short)fx.push({k:'loop',g,d:Math.sign(l.I)})})}
+function frame(now){if(box3.hidden)return;const dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;const w=box3.clientWidth,h=box3.clientHeight;R2.setSize(w,h,false);cm.aspect=w/h;cm.updateProjectionMatrix();
+const top=Math.max(...flow.map(o=>Math.abs(o.I)),1e-6);flow.forEach(o=>{o.s=(o.s+dt*.6*o.I/top+1)%1;o.d.forEach((m,i)=>m.position.copy(o.path.getPointAt((o.s+i/3)%1)))});
+fx.forEach(o=>{const m=o.m;if(o.k==='loop'){o.g.rotation.z-=dt*1.3*o.d;return}if(o.k==='spin'){m.rotation.z+=dt*o.w;return}if(o.k==='hot')m.material.emissiveIntensity=.5+.5*Math.sin(t*12);if(o.k==='glow'){m.material.opacity=.2+.2*Math.abs(Math.sin(t*9));m.scale.setScalar(.85+.2*Math.sin(t*14))}
+if(o.k==='smoke'){const a=(t*.45+o.i/7)%1;m.position.set(o.x+Math.sin(a*6+o.i)*.25,o.y+a*2.2,.6+a);m.scale.setScalar(.6+a*2.4);m.material.opacity=.55*(1-a)}
+if(o.k==='spark'){const a=(t*1.8+o.i*.37)%1,d=o.i*2.4;m.position.set(o.x+Math.cos(d)*a*1.1,o.y+Math.sin(d)*a*1.1-a*a*.6,.55);m.material.opacity=1-a}});
+const tn=Math.tan(Math.PI/8),d=Math.max(4.8/tn,6/(tn*cm.aspect))*zm*1.14;cm.position.set(Math.sin(ay)*d,.6+Math.sin(ax)*d,Math.cos(ax)*Math.cos(ay)*d);cm.lookAt(0,.6,0);R2.render(sc,cm);requestAnimationFrame(frame)}
+const off=()=>{cs&&cs.getTracks().forEach(t=>t.stop());cs=null;$('bvid').style.display='none';$('bcam').textContent='Aktifkan kamera'};
+$('b3').onclick=()=>{if(!C.length)return $('bhint').textContent='Tambahkan komponen dulu.';box3.hidden=false;build3();zm=1;ax=-.5;ay=.3;last=performance.now();requestAnimationFrame(frame)};
+$('bback').onclick=()=>{off();box3.hidden=true};
+const act=fn=>{fn();render();build3();$('b3msg').textContent=warn()||'Klik dan seret kabel untuk mengatur jalur; terminal tetap terhubung. Tegangan baterai: '+C.filter(c=>c.type==='V').map(c=>f(c.val)+' V').join(', ')};
+$('v3up').onclick=()=>act(()=>volts(3));$('v3dn').onclick=()=>act(()=>volts(-3));$('v3fix').onclick=()=>act(repair);
+$('vup').onclick=()=>{volts(3);render()};$('vdn').onclick=()=>{volts(-3);render()};$('bfix').onclick=()=>{repair();render()};
+const flip=k=>{if(k)showDir=!showDir;else showLoop=!showLoop;$('tdir').textContent='Arah arus: '+(showDir?'tampil':'sembunyi');$('tloop').textContent='Arus loop: '+(showLoop?'tampil':'sembunyi');render();if(!box3.hidden)build3()};
+const setPot=(c,v)=>{c.pos=Math.round(Math.max(0,Math.min(1,v))*100)/100;potSel=c.id;render();build3();$('b3msg').textContent=nm(c)+': '+Math.round(c.pos*100)+'% | Pin 1 kiri = GND/−, Pin 2 tengah = Wiper/output ('+(hidden()?'?':f(res.el[c.id].Va))+' V), Pin 3 kanan = VCC/+. Kiri 0%, kanan 100%.'};
+const turn=d=>{const c=C.find(o=>o.type==='P'&&(o.id===potSel||o.id===sel))||C.find(o=>o.type==='P');if(!c)return $('b3msg').textContent='Rancangan ini belum memiliki potensiometer.';setPot(c,c.pos+d)};
+$('t3pm').onclick=()=>turn(-.1);$('t3pp').onclick=()=>turn(.1);
+// putar kenop langsung: ketuk kenop lalu seret
+const pray=new THREE.Raycaster();let knob=null,wireDrag=null;const b3=$('b3d'),wirePlane=new THREE.Plane(new THREE.Vector3(0,0,1),-.3),wireHitPoint=new THREE.Vector3();
+b3.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const q=b3.getBoundingClientRect();pray.setFromCamera({x:(e.clientX-q.left)/q.width*2-1,y:1-(e.clientY-q.top)/q.height*2},cm);const hits=pray.intersectObject(grp,true);const first=hits[0];let so=first&&first.object;while(so&&so!==grp&&(!so.userData||so.userData.switchId===undefined))so=so.parent;if(so&&so.userData&&so.userData.switchId!==undefined){const c=byId(so.userData.switchId);if(c&&c.type==='S'){c.on=!c.on;render();build3();$('b3msg').textContent=nm(c)+' '+(c.on?'ON':'OFF')+(warn()?'. '+warn():'');e.preventDefault();e.stopImmediatePropagation();return}}const wh=hits.find(h=>h.object.userData&&h.object.userData.wireId!==undefined);if(wh){const i=wh.object.userData.wireId,w=W[i],[a,b]=w,p=term(a),q=term(b),base=hz(byId(owner(a)))?[q[0],p[1]]:[p[0],q[1]],o=w[2]||[0,0];wirePlane.constant=-.3;pray.ray.intersectPlane(wirePlane,wireHitPoint);wireDrag={i,base,off:[...o],start:wireHitPoint.clone()};try{b3.setPointerCapture(e.pointerId)}catch(_){}sel='w'+i;e.preventDefault();e.stopImmediatePropagation();$('b3msg').textContent='Kabel '+(i+1)+' dipilih — seret untuk mengatur jalurnya.';return}const k=knobs.find(o=>pray.intersectObject(o,true).length);if(!k)return;const c=byId(k.userData.pot);knob={k,c,x:e.clientX,y:e.clientY,v:c.pos,now:c.pos};potSel=c.id;e.stopImmediatePropagation()},true);
+b3.addEventListener('pointermove',e=>{if(wireDrag){const q=b3.getBoundingClientRect();pray.setFromCamera({x:(e.clientX-q.left)/q.width*2-1,y:1-(e.clientY-q.top)/q.height*2},cm);if(pray.ray.intersectPlane(wirePlane,wireHitPoint)){const d=wireHitPoint.clone().sub(wireDrag.start);W[wireDrag.i][2]=[Math.round((wireDrag.off[0]+d.x*55)*10)/10,Math.round((wireDrag.off[1]-d.y*55)*10)/10];build3();$('b3msg').textContent='Kabel '+(wireDrag.i+1)+' — posisi jalur dapat diatur bebas; terminal tetap terhubung.'}e.stopImmediatePropagation();return}if(!knob)return;e.stopImmediatePropagation();knob.now=Math.max(0,Math.min(1,knob.v+(e.clientX-knob.x-(e.clientY-knob.y))/200));knob.k.rotation.z=(.5-knob.now)*4.7;$('b3msg').textContent=nm(knob.c)+': '+Math.round(knob.now*100)+'% (lepas untuk menghitung)'},true);
+['pointerup','pointercancel'].forEach(n=>b3.addEventListener(n,()=>{if(wireDrag){wireDrag=null;render();$('b3msg').textContent='Posisi kabel tersimpan pada rangkaian.';return}if(!knob)return;const{c,now}=knob;knob=null;setPot(c,now)},true));
+$('t3res').onclick=()=>setType(resType==='ax'?'cer':'ax');
+addEventListener('restype',()=>{C.forEach(c=>{if(c.type!=='R'||isCer(c)===(resType==='cer'))return;if(resType==='cer'){c.ax=c.rating;c.rating=5}else c.rating=c.ax||.25;c.blown=false;c.why=''});render();if(!box3.hidden)build3()});
+$('tdir').onclick=$('t3dir').onclick=()=>flip(true);$('tloop').onclick=$('t3loop').onclick=()=>flip(false);
+$('bsw').onclick=()=>{const s=C.filter(c=>c.type==='S');if(!s.length)return $('b3msg').textContent='Rancangan ini belum memiliki saklar.';const v=!s[0].on;s.forEach(c=>c.on=v);render();build3();$('b3msg').textContent='Saklar '+(v?'ON':'OFF')+(warn()?'. '+warn():'')};
+$('bcam').onclick=async()=>{if(cs)return off();try{cs=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});if(box3.hidden)return off();$('bvid').srcObject=cs;$('bvid').style.display='block';await $('bvid').play();$('bcam').textContent='Matikan kamera';$('b3msg').textContent='Kamera aktif.'}catch(e){off();$('b3msg').textContent='Kamera tidak tersedia. Coba buka di browser Chrome atau Safari.'}};
+const fingers=new Map();let pinch=0;
+box3.onpointerdown=e=>{if(e.target.closest('button'))return;fingers.set(e.pointerId,e);pinch=0};
+box3.onpointerup=box3.onpointercancel=box3.onpointerleave=e=>{fingers.delete(e.pointerId);pinch=0};
+box3.onpointermove=e=>{const o=fingers.get(e.pointerId);if(!o)return;fingers.set(e.pointerId,e);if(fingers.size>1){const[a,b]=[...fingers.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(pinch)zm=Math.max(.4,Math.min(2.5,zm*pinch/d));pinch=d}else{ay=Math.max(-.8,Math.min(.8,ay+(e.clientX-o.clientX)*.006));ax=Math.max(-.6,Math.min(.6,ax+(e.clientY-o.clientY)*.004))}};
+box3.onwheel=e=>{e.preventDefault();zm=Math.max(.4,Math.min(2.5,zm*(1+Math.sign(e.deltaY)*.08)))};
+// jobsheet menyesuaikan rancangan
+function draw(cv){cv.width=1200;cv.height=960;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1200,960);g.scale(2,2);g.lineJoin='round';
+W.forEach(w=>{g.strokeStyle='#37474f';g.lineWidth=3;g.stroke(new Path2D(wireD(w)))});C.forEach(c=>{if(c.type==='A'||c.type==='M'){g.fillStyle='#0a7a35';g.font='bold 20px Arial';g.textAlign='center';g.fillText(c.type==='A'?'A':'V',c.x,c.y+7)}if(c.type==='G'){g.fillStyle='#14242e';g.font='bold 20px Arial';g.textAlign='center';g.fillText('M',c.x,c.y+7)}});C.forEach(c=>{g.strokeStyle='#14242e';g.lineWidth=3;g.stroke(new Path2D(symbol(c)));pins(c).forEach((t,s)=>{const[x,y]=term(t);g.beginPath();g.arc(x,y,5,0,7);g.fillStyle=c.type==='V'&&!s?'#d32f2f':'#14242e';g.fill()});const t=labels(c)[0];g.fillStyle='#14242e';g.font='bold 15px Arial';g.textAlign=t[3]==='start'?'left':'center';g.fillText(t[0],t[1],t[2]);if(c.type==='V'){const[x,y]=tp(c,-24,-24);g.fillStyle='#d32f2f';g.font='bold 22px Arial';g.fillText('+',x,y+6)}});W.forEach((w,i)=>{const a=wireArrow(i);if(a&&showDir){g.fillStyle='#ff8f00';g.fill(new Path2D(arrow(a.x,a.y,a.a)))}});if(showLoop)res.loops.forEach((l,i)=>{const d=loopShape(l);g.strokeStyle=g.fillStyle=LC[i%6];g.lineWidth=3;g.stroke(new Path2D(d.line));g.fill(new Path2D(d.head));g.font='bold 15px Arial';g.textAlign='center';g.fillText('I'+(i+1),l.x,l.y+5)})}
+$('bjob').onclick=()=>{render();if(hidden())return $('bhint').textContent='Mode Tebak Hasil: kumpulkan jawaban dulu untuk membuat jobsheet.';if(!res.B)return $('bhint').textContent='Pasang komponen dan kabel dulu.';
+const k=res.kind,rs=X().filter(c=>isLoad(c)&&wired(c)).map(nm),li=a=>'<ol>'+a.map(t=>'<li>'+t+'</li>').join('')+'</ol>',hd=t=>'<div class="hd">SMK …………… | Laboratorium Teknik Listrik<b>'+t+'</b></div>',lines=n=>'<div class="line"></div>'.repeat(n);
+const info=k==='Seri'?['Arus sama di setiap resistor. Tegangan sumber terbagi.','Rt = '+rs.join(' + '),['Mengapa arus tiap resistor sama?','Apa akibatnya jika satu resistor terputus?']]:k==='Paralel'?['Tegangan sama di setiap cabang. Arus total terbagi.','1/Rt = '+rs.map(n=>'1/'+n).join(' + '),['Mengapa tegangan tiap cabang sama?','Apa akibatnya jika satu cabang terputus?']]:k==='Gabungan seri-paralel'?['Sederhanakan bagian paralel dan seri secara bertahap sampai tersisa satu resistansi.','Rt diperoleh dengan penyederhanaan bertahap',['Resistor mana yang seri dan mana yang paralel?','Cabang mana yang arusnya paling besar? Mengapa?']]:['Gunakan hukum Kirchhoff (KCL dan KVL) atau metode arus loop.','Jumlah persamaan loop = '+res.L,['Tentukan arah setiap arus loop.','Apakah jumlah arus pada tiap simpul sama dengan nol?']];
+jsKey='';$('sheet').innerHTML='<div class="page">'+hd('Jobsheet: '+k)+table([['Nama','Kelas','Tanggal','Guru'],['&nbsp;','','','']])+'<h3>Tujuan</h3>'+li(['Merangkai dan menganalisis '+k.toLowerCase()+'.','Membandingkan hasil hitung dengan hasil ukur.'])+'<h3>Alat dan bahan</h3>'+table([['Kode','Komponen','Nilai'],...C.map(c=>[nm(c),NAME[c.type],spec(c)])])+'<h3>Gambar rangkaian</h3><canvas></canvas>'+(warn()?'<p><b>'+warn()+'</b></p>':'')+'</div>'
++'<div class="page">'+hd('Langkah Kerja dan Pengukuran')+'<h3>Keselamatan dan langkah kerja</h3>'+li(['Saklar OFF dan sumber mati saat merangkai.','Rangkai sesuai gambar, pasang fuse seri dengan sumber, lalu minta guru memeriksa.','Pilih rating daya resistor minimal 2 kali daya hitung.','Naikkan tegangan bertahap. Jangan lakukan uji over current pada alat asli.','Saklar ON. Ukur tegangan secara paralel dan arus secara seri.'])+'<h3>Dasar analisis</h3><p>'+info[0]+'<br>'+info[1]+summary().map(t=>'<br>'+t).join('')+'<br>B = baterai dan komponen, N = simpul antar keduanya (saklar, fuse dan alat ukur tidak dihitung).<br>L = ('+res.B+' - '+res.N+') + 1 = '+res.L+'</p>'+lines(4)
++'<h3>Data hitung dan ukur (saklar '+(C.some(c=>c.type==='S'&&!c.on)?'OFF':'ON')+')</h3>'+table([['Komponen','V hitung','I hitung','Daya','V ukur','I ukur'],...rows().map(r=>[r[0],r[2],r[3],r[4],'',''])])+lampTables()+compTables()+'<h3>Arus loop ('+res.loops.length+' loop) dan arus cabang</h3>'+loopTables()+'<h3>Pertanyaan</h3>'+li(info[2])+lines(3)+'<h3>Kesimpulan</h3>'+lines(3)+'</div>';
+$('sheet').innerHTML=$('sheet').innerHTML.replace(/Ω/g,'ohm');draw($('sheet').querySelector('canvas'));$('js').hidden=false;$('jsask').hidden=true;fit();tpl($('sheet').className)};
+$('bmod').onclick=()=>{render();if(hidden())return $('bhint').textContent='Mode Tebak Hasil: kumpulkan jawaban dulu untuk membuat Modul Ajar.';if(!res.B)return $('bhint').textContent='Pasang komponen dan kabel dulu.';
+window.__openModulAjarFromBuilder({
+  kind:res.kind,B:res.B,N:res.N,L:res.L,
+  Vtxt:C.filter(c=>c.type==='V').map(c=>f(c.val)+' V').join(', ')||'DC',
+  Rt:res.Rt?f(Math.round(res.Rt*100)/100):'',
+  I:res.I?fa(res.I):'',
+  Clist:C.map(c=>[nm(c),NAME[c.type],spec(c)]),
+  rows:rows(),loopHTML:loopTables(),lampHTML:lampTables(),compHTML:compTables(),
+  warnTxt:warn(),drawFn:draw
+})};
+
+try{const s=JSON.parse(localStorage.getItem('rangkaian2'));({C,W,nid}=s);solve()}catch(e){example('gab')}
+if(C.some(c=>c.type==='R'&&isCer(c))){resType='cer';labUpdate()}
+// asisten kartun untuk rancangan siswa
+const g4=x=>f(+(+x).toPrecision(4)),par=x=>x<0?'(−'+g4(-x)+')':g4(x);
+const det=M=>M.length===1?M[0][0]:M[0].reduce((s,a,j)=>a?s+(j%2?-1:1)*a*det(M.slice(1).map(r=>r.filter((_,k)=>k!==j))):s,0);
+const terms=(co,names)=>co.map((a,i)=>[a,names[i]]).filter(t=>Math.abs(t[0])>1e-9).map(([a,n],k)=>(a<0?(k?' − ':'−'):k?' + ':'')+g4(Math.abs(a))+'·'+n).join('')||'0';
+function lesson(){const base=document.createElement('canvas'),keep=[showDir,showLoop];showDir=showLoop=false;solve();draw(base);[showDir,showLoop]=keep;
+const full=res,fault=warn(),pages=[],add=(t,lines,say,x={})=>{for(let i=0;i<lines.length;i+=7)pages.push({t:t+(i?' (lanjutan)':''),lines:lines.slice(i,i+7),say:i?'':say,...x})};
+const bats=C.filter(c=>c.type==='V'),loads=X().filter(c=>(isLoad(c)||isDi(c)||c.type==='K')&&wired(c));
+add('1. Diketahui dan ditanya',['Diketahui:',...[...bats,...loads].map(c=>nm(c)+' = '+(isDi(c)?spec(c)+', Vf = '+g4(vf(c))+' V':c.type==='K'?spec(c)+' (terbuka pada DC)':c.type!=='R'&&c.type!=='V'?spec(c)+', R = '+g4(ohm(c))+' Ω':g4(c.val)+(c.type==='V'?' V':' Ω'))),'Ditanya: arus loop, arus dan tegangan tiap komponen.'],'Halo! Saya akan membahas rangkaian buatanmu. Kita catat dulu yang diketahui dan yang ditanyakan.');
+add('2. Menentukan jumlah loop',['Jumlah Loop = (B − N) + 1','B (baterai dan beban) = '+full.B,'N (titik simpul) = '+full.N,'Jumlah Loop = ('+full.B+' − '+full.N+') + 1 = '+full.L,'Jenis beban: '+full.kind,full.bat||'Sumber: '+bats.length+' baterai'],'Jumlah loop sama dengan B dikurangi N, lalu ditambah satu. Hasilnya '+full.L+' loop.');
+// sederhanakan: cabang terbuka dan baterai paralel tidak perlu persamaan
+const changed=[],off=c=>{changed.push([c,c.type]);c.type='M'},notes=[];
+C.forEach(c=>{const idle=(isDi(c)&&!full.el[c.id].I)||c.type==='K';if((c.type==='S'&&!c.on)||(c.blown&&c.type!=='M')||idle){notes.push(nm(c)+(c.blown?' rusak':c.type==='K'?' terisi penuh':idle?' tidak menghantar':' OFF')+': cabangnya terbuka, arusnya 0.');off(c)}});
+const un=finder();W.forEach(([a,b])=>un.u(a,b));C.forEach(c=>{if('SFA'.includes(c.type))un.u(c.id*2,c.id*2+1)});
+if(!full.short)C.forEach(c=>{if(c.type!=='V')return;const a=un.r(c.id*2),b=un.r(c.id*2+1);if(a===b){notes.push(nm(c)+' paralel dengan baterai lain yang setara:','cukup dihitung satu, arus sumber dibagi rata.');off(c)}else un.u(a,b)});
+solve();const L=res.loops,br=X().filter(c=>c.type==='V'||isLoad(c)||isDi(c)),n=L.length,names=L.map((_,i)=>'I'+(i+1));
+const A=L.map(a=>L.map(b=>br.reduce((s,c,i)=>s+(isLoad(c)?a.v[i]*b.v[i]*ohm(c):isDi(c)?a.v[i]*b.v[i]*rd(c):0),0))),E=L.map(a=>br.reduce((s,c,i)=>s+(c.type==='V'?-a.v[i]*c.val:isDi(c)?-a.v[i]*vf(c):0),0));
+const loopInfo=L.map(l=>({pts:l.pts,shape:loopShape(l),x:l.x,y:l.y})),members=L.map(l=>br.map((c,i)=>l.v[i]?c:null).filter(Boolean));
+const eq=L.map((l,k)=>{const left=br.map((c,i)=>{if(!(isLoad(c)||isDi(c))||!l.v[i])return null;const own=[[1,k]].concat(L.map((o,j)=>[o.v[i]*l.v[i],j]).filter(t=>t[1]!==k&&t[0]));const s=own.map(([g,j],m)=>(m?(g>0?' + ':' − '):'')+'I'+(j+1)).join('');return g4(isDi(c)?rd(c):ohm(c))+'·'+(own.length>1?'('+s+')':s)+(isDi(c)?' + '+g4(vf(c))+' ('+nm(c)+')':'')}).filter(Boolean).join(' + ')||'0';return{left,std:terms(A[k],names)+' = '+g4(E[k])}});
+changed.forEach(([c,t])=>c.type=t);solve();
+if(notes.length)add('3. Penyederhanaan',notes,'Sebelum menyusun persamaan, kita sederhanakan bagian yang terbuka atau baterai yang paralel.');
+const done=(extra)=>({pages,base,loops:loopInfo,...extra});
+if(full.short){add('Periksa rangkaian',['Terjadi hubung singkat.','Arus sangat besar, persamaan tidak dilanjutkan.','Pasang beban, dan samakan tegangan baterai paralel.'],'Hati-hati, rangkaian ini hubung singkat. Perbaiki dulu.');return done()}
+if(!n){add('Kesimpulan',['Tidak ada loop tertutup berarus.','Semua arus = 0 A.',fault||'Nyalakan saklar atau lengkapi kabel.'],'Tidak ada loop tertutup, sehingga tidak ada arus yang mengalir.');return done()}
+const D=det(A);if(!isFinite(D)||Math.abs(D)<1e-9){add('Periksa rangkaian',['Determinan = 0: ada loop tanpa resistansi.','Periksa susunan baterai.'],'Determinan nol, periksa susunan baterai.');return done()}
+eq.forEach((e,k)=>add('4. KVL Loop '+(k+1),['Arah loop searah jarum jam.','Komponen: '+members[k].map(nm).join(', '),e.left+' = '+g4(E[k]),'Bentuk baku:',e.std+'   ... ('+(k+1)+')'],'Perhatikan loop '+(k+1)+' yang menyala pada gambar. Jumlahkan tegangan jatuh pada setiap beban, lalu samakan dengan tegangan sumber di loop ini. Arus pada komponen bersama adalah selisih atau jumlah arus loop.',{loop:k}));
+add('5. Susunan matriks [R][I] = [V]',[''],'Semua persamaan kita susun menjadi matriks. Diagonalnya adalah jumlah resistansi setiap loop, dan elemen lainnya resistansi bersama.',{mat:{A,E,names}});
+// eliminasi Gauss
+const M=A.map((r,i)=>[...r,E[i]]),el=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const m=M[j][i]/M[i][i];if(Math.abs(m)<1e-12)continue;M[j]=M[j].map((v,k)=>v-m*M[i][k]);el.push('B'+(j+1)+' − '+par(m)+'×B'+(i+1)+':',terms(M[j].slice(0,n),names)+' = '+g4(M[j][n]))}
+const x=Array(n).fill(0),back=[];for(let i=n-1;i>=0;i--){const rest=M[i].slice(i+1,n).reduce((s,a,k)=>s+a*x[i+1+k],0);x[i]=(M[i][n]-rest)/M[i][i];back.push('I'+(i+1)+' = ('+g4(M[i][n])+' − '+par(rest)+') ÷ '+par(M[i][i])+' = '+g4(x[i])+' A')}
+add('6. SPL: eliminasi dan substitusi balik',[...el,...back],'Sekarang metode eliminasi. Kita hilangkan variabel satu per satu, lalu substitusi balik dari persamaan terakhir.');
+const Dk=names.map((_,k)=>det(A.map((r,i)=>r.map((v,j)=>j===k?E[i]:v))));
+if(n===2)add('7. Determinan matriks',['D = ('+g4(A[0][0])+'×'+g4(A[1][1])+') − ('+par(A[0][1])+'×'+par(A[1][0])+') = '+g4(D),'D1 = ('+g4(E[0])+'×'+g4(A[1][1])+') − ('+par(A[0][1])+'×'+par(E[1])+') = '+g4(Dk[0]),'D2 = ('+g4(A[0][0])+'×'+par(E[1])+') − ('+par(E[0])+'×'+par(A[1][0])+') = '+g4(Dk[1])],'Dengan determinan, D satu diperoleh dengan mengganti kolom pertama dengan kolom tegangan, begitu juga D dua.');
+else add('7. Determinan matriks',['D = '+g4(D),...Dk.map((d,k)=>'D'+(k+1)+' (kolom '+(k+1)+' diganti [V]) = '+g4(d))],'Hitung determinan utama, lalu determinan tiap variabel dengan mengganti kolomnya dengan kolom tegangan.');
+add('8. Arus loop',Dk.map((d,k)=>'I'+(k+1)+' = D'+(k+1)+' ÷ D = '+g4(d)+' ÷ '+g4(D)+' = '+g4(d/D)+' A'),'Arus loop adalah determinan variabel dibagi determinan utama. Nilai negatif berarti arahnya berlawanan jarum jam.');
+add('9. Arus dan tegangan komponen',br.filter(c=>isLoad(c)||isDi(c)).map(c=>{const i=br.indexOf(c),t=L.map((l,k)=>[l.v[i],k]).filter(a=>a[0]),I=Math.abs(t.reduce((s,[g,k])=>s+g*x[k],0));return nm(c)+': I = '+(t.length?'|'+t.map(([g,k],m)=>(g<0?'−':m?'+':'')+'I'+(k+1)).join('')+'| = ':'')+g4(I)+' A,  V = '+g4(isDi(c)?vf(c)+I*rd(c):I*ohm(c))+' V'+(c.type==='L'?' ('+Math.round(I*I*ohm(c)/c.watt*100)+'%)':'')}),'Arus setiap komponen diperoleh dari arus loop yang melewatinya, lalu tegangannya dengan hukum Ohm.');
+const same=x.every((v,k)=>Math.abs(v-Dk[k]/D)<1e-6*(1+Math.abs(v)));
+add('10. Perbandingan dan pemeriksaan',[...x.map((v,k)=>'I'+(k+1)+': eliminasi '+g4(v)+' A, determinan '+g4(Dk[k]/D)+' A'),same?'Kedua cara menghasilkan nilai yang SAMA.':'Hasil berbeda, periksa data.',...A.map((r,k)=>'Cek loop '+(k+1)+': '+g4(r.reduce((s,a,j)=>s+a*x[j],0))+' V = '+g4(E[k])+' V')],'Kita bandingkan kedua cara, lalu periksa dengan memasukkan hasilnya kembali ke setiap persamaan loop.');
+const P=br.filter(isLoad).reduce((s,c)=>{const i=br.indexOf(c),I=L.reduce((a,l,k)=>a+l.v[i]*x[k],0);return s+I*I*ohm(c)},0);
+add('11. Hasil akhir',[full.Rt?'Tegangan sumber = '+g4(full.Vs)+' V':'Jumlah sumber: '+bats.length+' baterai',full.Rt?'Resistansi total = '+f(+full.Rt.toPrecision(3))+' Ω':'Jenis: '+full.kind,full.Rt?'Arus total = '+g4(full.I)+' A':'Arus tiap cabang ada pada langkah 9.','Daya total beban = '+g4(P)+' W',fault||'Rangkaian bekerja dalam batas aman.'],'Selesai. Itulah hasil analisis rangkaianmu. Coba ubah nilainya, lalu minta saya menjelaskan lagi.');
+return done()}
+// panggung guru
+const gs=new THREE.Scene(),gc=new THREE.PerspectiveCamera(35,1,.1,50),gr=new THREE.WebGLRenderer({canvas:$('gguru'),antialias:true,alpha:true});gr.setPixelRatio(Math.min(devicePixelRatio,2));
+gs.add(new THREE.HemisphereLight(0xffffff,0x556677,.9));const who=guru.clone(true);who.position.set(0,0,0);gs.add(who);gc.position.set(0,1.35,7.4);gc.lookAt(0,1.3,0);
+const gg=who.children.filter(o=>o.isGroup),gHead=gg[0],gArmL=gg[1],gArmR=gg[2],gMouth=gHead.children.find(m=>Math.abs(m.scale.x-1.3)<.01);
+let T,gi=0,n=0,run=false,gTalking=false,tok=0,hold=0,prevT=0;
+const hush=()=>{tok++;gTalking=false;window.speechSynthesis&&speechSynthesis.cancel()};
+function talk(){hush();const p=T.pages[gi];if(!sound||!window.speechSynthesis||!p.say)return;const my=tok,u=new SpeechSynthesisUtterance(speakText([p.t,p.lines,p.say]));u.lang='id-ID';u.rate=.95;const v=speechSynthesis.getVoices().find(v=>/^id/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>{if(my===tok)gTalking=false};gTalking=true;setTimeout(()=>{if(my===tok)gTalking=false},u.text.length*130+4000);speechSynthesis.speak(u)}
+const label=()=>{$('gplay').textContent=run?'Jeda':'Lanjutkan';$('gstat').textContent='Halaman '+(gi+1)+' dari '+T.pages.length};
+function page(i){gi=Math.max(0,Math.min(T.pages.length-1,i));n=0;hold=0;run=true;talk();label();$('gtext').textContent=T.pages[gi].t+'. '+T.pages[gi].lines.join('. ')}
+function board(){const cv=$('gboard'),x=cv.getContext('2d'),p=T.pages[gi];x.fillStyle='#fdfefe';x.fillRect(0,0,1000,640);x.textAlign='left';x.fillStyle='#1d5fd1';x.font="bold 46px 'Patrick Hand',cursive";let left=Math.floor(n);x.fillText(p.t.slice(0,left),30,62,940);left-=p.t.length;
+if(p.mat){const{A,E,names}=p.mat,m=A.length,h=Math.min(76,460/m),fs=Math.min(36,h*.55,200/m),cw=Math.min(130,600/m),y0=130,br=(a,w)=>{x.strokeStyle='#14242e';x.lineWidth=4;[[a,14],[a+w,-14]].forEach(([q,d])=>{x.beginPath();x.moveTo(q+d,y0);x.lineTo(q,y0);x.lineTo(q,y0+m*h);x.lineTo(q+d,y0+m*h);x.stroke()})};
+const w=m*cw,cells=Math.floor(left/3);br(30,w);br(30+w+25,90);br(30+w+180,130);x.textAlign='center';x.font='bold '+fs+"px 'Patrick Hand',cursive";let k=0;const put=(t,cx,i,col,mw)=>{if(k++<cells){x.fillStyle=col;x.fillText(t,cx,y0+h*i+h*.65,mw)}};
+A.forEach((r,i)=>r.forEach((v,j)=>put(g4(v),30+cw*j+cw/2,i,i===j?'#c62828':'#14242e',cw-10)));names.forEach((t,i)=>put(t,30+w+70,i,'#1d5fd1',80));E.forEach((v,i)=>put(g4(v),30+w+245,i,'#0a7a35',120));x.fillStyle='#14242e';x.fillText('=',30+w+147,y0+m*h/2+10);return}
+x.fillStyle='#14242e';x.font="34px 'Patrick Hand',cursive";p.lines.forEach((t,i)=>{if(left>0)x.fillText(t.slice(0,left),30,132+i*72,945);left-=t.length})}
+function circuit(t){const cv=$('gcirc'),x=cv.getContext('2d'),p=T.pages[gi];x.clearRect(0,0,1200,960);x.fillStyle='#fff';x.fillRect(0,0,1200,960);x.drawImage(p.base||T.base,0,0);x.save();x.scale(2,2);(p.base&&!p.showLoops?[]:T.loops).forEach((l,i)=>{const on=p.loop===i,c=LC[i%6];if(on){x.strokeStyle=c;x.lineWidth=9;x.globalAlpha=.55;x.setLineDash([16,10]);x.lineDashOffset=-t*40;x.beginPath();l.pts.forEach((q,j)=>j?x.lineTo(...q):x.moveTo(...q));x.closePath();x.stroke();x.setLineDash([]);x.globalAlpha=1}x.strokeStyle=x.fillStyle=c;x.lineWidth=on?5:2.5;x.stroke(new Path2D(l.shape.line));x.fill(new Path2D(l.shape.head));x.font='bold '+(on?22:15)+'px Arial';x.textAlign='center';x.fillText('I'+(i+1),l.x,l.y+6)});x.restore()}
+function tick(now){if($('guru3').hidden)return;const t=now/1000,dt=Math.min(.05,(now-prevT)/1000),p=T.pages[gi],total=p.t.length+(p.mat?(p.mat.A.length*(p.mat.A.length+2))*3:p.lines.join('').length),writing=run&&n<total;prevT=now;if(writing)n+=dt*18;
+if(run&&!writing&&!gTalking){hold+=dt;if(hold>2.5){gi<T.pages.length-1?page(gi+1):(run=false,label())}}
+const c=$('gguru'),w=c.clientWidth,h=c.clientHeight;gr.setSize(w,h,false);gc.aspect=w/h;gc.updateProjectionMatrix();gMouth.scale.y=gTalking?.25+Math.abs(Math.sin(t*13))*.6:.25;gHead.rotation.y=writing?.4:Math.sin(t)*.1;gArmR.rotation.z=writing?1.9+Math.sin(t*14)*.14:.3;gArmL.rotation.z=gTalking?-.7-Math.sin(t*3)*.35:-.25;gr.render(gs,gc);board();circuit(t);requestAnimationFrame(tick)}
+$('bguru').onclick=()=>{if(hidden())return $('bhint').textContent='Mode Tebak Hasil: kumpulkan jawaban dulu untuk membuka penjelasan guru.';if(!C.some(c=>c.type==='V'))return $('bhint').textContent='Pasang baterai dan beban dulu.';stopVoice();T=lesson();render();$('guru3').hidden=false;$('guru3').scrollTop=0;prevT=performance.now();page(0);requestAnimationFrame(tick)};
+$('gprev').onclick=()=>page(gi-1);$('gnext').onclick=()=>page(gi+1);
+$('gplay').onclick=()=>{run=!run;run?talk():hush();label()};
+$('gsnd').onclick=()=>{sound=!sound;$('gsnd').textContent='Suara: '+(sound?'nyala':'mati');sound&&run?talk():hush()};
+$('gclose').onclick=()=>{hush();$('guru3').hidden=true};
+// mode tebak hasil: nilai disembunyikan sampai jawaban dikumpulkan
+const sig=()=>JSON.stringify([C.map(c=>[c.id,c.type,c.val,c.watt,c.rating,c.pos,c.color,c.on,c.blown]),W]);
+function hidden(){return mode==='tebak'&&opened!==sig()}
+let ans={},rep='';
+const num=t=>{t=String(t).trim().replace(/\s/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^[1-9]\d{0,2}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');return/^-?\d+(\.\d+)?$/.test(t)?+t:NaN};
+function questions(){const q=[['L','Jumlah loop',res.L]];if(res.Rt)q.push(['Rt','Resistansi total (Ω)',res.Rt],['It','Arus total (mA)',res.I*1000]);X().filter(c=>isLoad(c)&&wired(c)).forEach(c=>q.push(['V'+c.id,'Tegangan '+nm(c)+' (V)',res.el[c.id].V],['I'+c.id,'Arus '+nm(c)+' (mA)',res.el[c.id].I*1000]));return q}
+function sheetForm(){const o=$('bout'),k=sig();if(o.dataset.sig===k)return;o.dataset.sig=k;rep='';
+if(res.short||!C.some(isLoad)||!C.some(c=>c.type==='V')){o.innerHTML='<h2>Mode Tebak Hasil</h2><p>'+(res.short?'Rangkaian hubung singkat. Perbaiki dulu.':'Pasang baterai dan beban (resistor atau lampu), lalu sambungkan.')+'</p>';return}
+const q=questions();o.innerHTML='<h2>Mode Tebak Hasil</h2><p>Hitung sendiri, isi semua kotak, lalu kumpulkan. Arus ditulis dalam mA. Toleransi 2%.</p>'+q.map(([key,label])=>'<label style="display:inline-block;width:210px;margin:4px">'+label+'<input inputmode="decimal" data-q="'+key+'"></label>').join('')+'<div class="row"><button class="p" id="qsend">Kumpulkan dan buka nilai</button></div><p id="qmsg" aria-live="polite"></p>';
+o.querySelectorAll('[data-q]').forEach(i=>{i.value=ans[i.dataset.q]||'';i.oninput=()=>ans[i.dataset.q]=i.value});
+$('qsend').onclick=()=>{const vals=q.map(([key])=>num(ans[key]||''));if(vals.some(isNaN))return $('qmsg').textContent='Isi semua kotak dengan angka dulu.';
+let good=0;const lines=q.map(([key,label,real],i)=>{const ok=key==='L'?vals[i]===real:Math.abs(vals[i]-real)<=Math.max(.02*Math.abs(real),.005);good+=ok;return[label,f(vals[i]),f(+(+real).toPrecision(4)),ok?'✓ Benar':'✗ Belum tepat']});
+rep='<h2>Skor tebakan: '+Math.round(good/q.length*100)+' ('+good+' dari '+q.length+' benar)</h2>'+table([['Besaran','Jawabanmu','Simulator','Hasil'],...lines]);opened=sig();render()}}
+function report(){if(mode==='tebak'&&!hidden()&&rep)$('bout').insertAdjacentHTML('afterbegin',rep)}
+function setMode(m){mode=m;opened='';ans={};rep='';$('bout').dataset.sig='';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('p',b.dataset.mode===m));render()}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+// tantangan merangkai
+const lampsOk=()=>{const l=C.filter(c=>c.type==='L');return l.length>=2&&l.every(c=>c.val===12&&c.watt===5&&!c.blown&&res.el[c.id].V>=10.8&&res.el[c.id].V<=13.2)};
+const bat=v=>C.some(c=>c.type==='V')&&C.filter(c=>c.type==='V').every(c=>c.val===v);
+const near=(a,b)=>Math.abs(a-b)<=b*.01,rs=v=>C.filter(c=>c.type==='R').every(c=>c.val===v);
+const part=(type,n,val)=>[...Array(n)].map(()=>[type,val]);
+const CH=[
+['2 lampu 12 V dengan baterai 6 V','Nyalakan 2 lampu 12 V 5 W secara optimal. Semua baterai harus 6 V (boleh ditambah).',[...part('V',1,6),...part('L',2,12)],()=>bat(6)&&lampsOk(),'Seri menaikkan tegangan. Paralel memberi tiap lampu tegangan penuh.'],
+['2 lampu dengan 1 baterai 24 V','Nyalakan 2 lampu 12 V 5 W secara optimal dengan satu baterai 24 V.',[...part('V',1,24),...part('L',2,12)],()=>C.filter(c=>c.type==='V').length===1&&bat(24)&&lampsOk(),'Tegangan sumber terbagi pada rangkaian seri.'],
+['Arus tepat 10 mA','Dengan baterai 12 V dan resistor 600 Ω saja, buat arus total 10 mA.',[...part('V',1,12),...part('R',2,600)],()=>bat(12)&&rs(600)&&near(res.I,.01),'Hitung dulu R total = V ÷ I.'],
+['R total 900 Ω','Susun tepat 3 resistor 600 Ω menjadi resistansi total 900 Ω.',[...part('V',1,12),...part('R',3,600)],()=>C.filter(c=>c.type==='R').length===3&&rs(600)&&near(res.Rt||0,900),'Dua resistor sama yang paralel bernilai setengahnya.'],
+['Lampu tahan 30 jam','Nyalakan lampu 12 V 5 W secara optimal minimal 30 jam, memakai baterai 12 V 7 Ah.',[...part('V',1,12),...part('L',1,12)],()=>{const l=C.filter(c=>c.type==='L'),b=C.filter(c=>c.type==='V');return l.length===1&&l[0].val===12&&l[0].watt===5&&Math.abs(res.el[l[0].id].V-12)<1.2&&bat(12)&&b.every(c=>(c.ah||7)===7&&res.el[c.id].I&&7/res.el[c.id].I>=30)},'Baterai paralel menambah kapasitas.'],
+['Pilih fuse yang tepat','Nyalakan 2 lampu 12 V 5 W dengan baterai 12 V, dilindungi fuse 1,1 sampai 1,5 kali arus total.',[...part('V',1,12),...part('F',1,3),...part('L',2,12)],()=>bat(12)&&lampsOk()&&C.some(c=>c.type==='F'&&!c.blown&&near(res.el[c.id].I,res.I)&&c.val>=res.I*1.1&&c.val<=res.I*1.5),'Fuse dipasang seri dengan sumber. Ukur arus totalnya dulu.']];
+let chi=-1;
+const getDone=()=>{try{return JSON.parse(localStorage.getItem('tantangan'))||[]}catch(e){return[]}};
+function chList(){const d=getDone(),s=$('chsel'),v=s.value;s.innerHTML='';CH.forEach((c,i)=>s.add(new Option((d.includes(i)?'★ ':'')+(i+1)+'. '+c[0],i)));s.value=v||0;$('chstar').textContent='Bintang: '+d.length+' dari '+CH.length}
+$('chgo').onclick=()=>{chi=+$('chsel').value;const c=CH[chi];C=[];W=[];sel=pend=null;c[2].forEach(([type,val],i)=>{const o=make(type,110+(i%3)*190,110+Math.floor(i/3)*140,type==='V'?1:0,val);if(type==='R')o.rating=1});render();$('chmsg').textContent=c[1]+' Komponen sudah ada di papan. Rangkai, lalu tekan Periksa.'};
+$('chcheck').onclick=()=>{if(chi<0)return $('chmsg').textContent='Tekan Mulai tantangan dulu.';solve();if(!res.short&&!C.some(c=>c.blown)&&CH[chi][3]()){const d=getDone();if(!d.includes(chi)){d.push(chi);try{localStorage.setItem('tantangan',JSON.stringify(d))}catch(e){}}chList();$('chmsg').textContent='Berhasil! Tantangan '+(chi+1)+' selesai. ★'}else $('chmsg').textContent='Belum berhasil. '+(res.short?'Ada hubung singkat.':C.some(c=>c.blown)?'Ada komponen rusak, ganti dulu.':'Periksa lagi syaratnya: '+CH[chi][1])};
+$('chhint').onclick=()=>$('chmsg').textContent=chi<0?'Mulai tantangan dulu.':'Petunjuk: '+CH[chi][4];
+chList();
+// kuis pilihan ganda dengan angka acak
+let quiz=[],qi=0,score=0;
+const pick=a=>a[Math.random()*a.length|0],mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const Q=(t,right,wrong,why)=>({t,right,opts:mix([right,...wrong]),why});
+function makeQuiz(){const v=pick([6,12,24]),r=pick([100,200,300,600]),n=pick([2,3,4]),w=pick([5,10,20]),u=x=>s=>f(+x.toPrecision(3))+' '+s,m=(x,s)=>f(+x.toPrecision(3))+' '+s,num4=(t,x,s,why,alt)=>Q(t,m(x,s),alt.map(a=>m(a,s)),why);
+return mix([
+num4('Baterai '+v+' V dihubungkan ke resistor '+r+' Ω. Berapa arusnya?',v/r*1000,'mA','I = V ÷ R',[v/r*2000,v/r*500,v/r*100]),
+num4('Resistor '+r+' Ω dan '+(2*r)+' Ω disusun seri. Berapa R totalnya?',3*r,'Ω','Seri: R dijumlahkan.',[r/1.5,r,2*r]),
+num4(n+' resistor '+(r*n)+' Ω disusun paralel. Berapa R totalnya?',r,'Ω','Paralel dengan nilai sama: R ÷ jumlah.',[r*n*n,r*n,r*n/(n+2)]),
+num4('Lampu '+v+' V '+w+' W. Berapa resistansinya?',v*v/w,'Ω','R = V² ÷ P',[v/w,w*v,v*v*w]),
+num4('Lampu '+v+' V '+w+' W menyala pada tegangan ratingnya. Berapa arusnya?',w/v,'A','I = P ÷ V',[v/w*1,w*v/10,w/v*2]),
+num4(n+' baterai 6 V disusun seri. Berapa tegangannya?',6*n,'V','Seri: tegangan dijumlahkan.',[6,6*n+6,6/n]),
+num4(n+' baterai 12 V 7 Ah disusun paralel. Berapa kapasitasnya?',7*n,'Ah','Paralel: kapasitas dijumlahkan, tegangan tetap.',[7,12*n,7*n+7]),
+Q('Dua lampu identik disusun seri pada sumber yang sama dengan satu lampu. Bagaimana nyalanya?','Lebih redup',['Lebih terang','Sama terang','Langsung putus'],'Tegangan terbagi dua.'),
+Q('Bagaimana amperemeter dipasang?','Seri dengan beban',['Paralel dengan beban','Paralel dengan baterai','Tidak disambung ke rangkaian'],'Arus yang diukur harus mengalir melalui amperemeter.'),
+Q('Rangkaian punya 4 branch dan 3 node. Berapa jumlah loopnya?','2',['1','3','7'],'Jumlah Loop = (B − N) + 1')])}
+function ask(){const b=$('kbox');b.innerHTML='';if(qi>=quiz.length){let best=score*10;try{best=Math.max(best,+localStorage.getItem('kuis')||0);localStorage.setItem('kuis',best)}catch(e){}b.textContent='Selesai. Nilai: '+score*10+'. Nilai terbaik di perangkat ini: '+best+'.';return}
+const q=quiz[qi],add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;b.append(e);return e};add('p','Soal '+(qi+1)+' dari '+quiz.length+': '+q.t);const row=add('div','');row.className='row';
+q.opts.forEach(o=>{const x=document.createElement('button');x.textContent=o;x.onclick=()=>{const ok=o===q.right;score+=ok;row.querySelectorAll('button').forEach(y=>{y.disabled=true;if(y.textContent===q.right)y.textContent='✓ '+y.textContent});add('p',(ok?'Benar. ':'Belum tepat. ')+q.why);const nx=add('button',qi<quiz.length-1?'Soal berikutnya':'Lihat nilai');nx.className='p';nx.onclick=()=>{qi++;ask()}};row.append(x)})}
+$('kstart').onclick=()=>{quiz=makeQuiz();qi=score=0;ask()};
+// materi dasar: Ohm, Kirchhoff, pembagi tegangan, pembagi arus
+const bx=(x,y,v,t,s)=>`<rect x="${x-(v?13:34)}" y="${y-(v?34:13)}" width="${v?26:68}" height="${v?68:26}" fill="#fff" stroke="#14242e" stroke-width="3"/><text x="${v?x+22:x}" y="${v?y-2:y-22}" text-anchor="${v?'start':'middle'}" font-weight="700">${t}</text><text x="${v?x+22:x}" y="${v?y+17:y+34}" text-anchor="${v?'start':'middle'}" fill="#1d5fd1">${s||''}</text>`;
+const wr=d=>`<path d="${d}" fill="none" stroke="#37474f" stroke-width="3"/>`,tx=(x,y,t,c='#14242e')=>`<text x="${x}" y="${y}" fill="${c}" font-weight="700">${t}</text>`;
+const mSrc=(y,t)=>`<circle cx="60" cy="${y}" r="24" fill="#fff" stroke="#d32f2f" stroke-width="3"/>`+tx(53,y-4,'+','#d32f2f')+tx(54,y+16,'−')+tx(4,y-34,t);
+const ar=(x,y,a,t)=>`<path d="${arrow(x,y,a,9)}" fill="#ff8f00"/>`+tx(x-8,y-10,t,'#b35c00');
+const n3=x=>f(+x.toPrecision(3));
+const TOPIC={
+ohm:{n:'Hukum Ohm',k:'Arus pada sebuah penghantar sebanding dengan tegangan dan berbanding terbalik dengan resistansi.',r:'V = I × R,  I = V ÷ R,  R = V ÷ I,  P = V × I',
+p:['Memilih resistor pembatas arus LED: R = (Vsumber − VLED) ÷ I.','Memperkirakan arus lampu atau pemanas sebelum memilih kabel dan fuse.'],
+i:[['V','Tegangan V (V)',12],['R','Resistansi R (Ω)',600]],
+calc:({V,R})=>{const I=V/R;return{svg:wr('M60 70H340V210H60Z')+mSrc(140,n3(V)+' V')+bx(340,140,1,'R = '+n3(R)+' Ω')+ar(230,70,0,'I = '+fa(I)),
+s:['I = V ÷ R = '+n3(V)+' ÷ '+n3(R)+' = '+fa(I),'P = V × I = '+fw(V*I),'Jika V dinaikkan 2 kali, I juga menjadi 2 kali: '+fa(2*I)+'.'],build:()=>({v:V,r:[[R,440,240,1]],w:[['V+',0],[1,'V-']]})}},
+q:['Resistor 100 Ω dialiri arus 0,05 A. Berapa tegangannya (V)?',5]},
+kir:{n:'Hukum Kirchhoff',k:'KCL: jumlah arus masuk simpul sama dengan jumlah arus keluar. KVL: jumlah tegangan sumber sama dengan jumlah tegangan jatuh dalam satu loop.',r:'KCL: I total = I2 + I3.   KVL: V = V1 + V2',
+p:['Instalasi lampu kendaraan: arus aki sama dengan jumlah arus semua cabang.','Mencari kerusakan: tegangan yang "hilang" pada loop menunjukkan sambungan atau komponen bermasalah.'],
+i:[['V','Tegangan V (V)',12],['R1','R1 (Ω)',200],['R2','R2 (Ω)',600],['R3','R3 (Ω)',600]],
+calc:({V,R1,R2,R3})=>{const Rp=R2*R3/(R2+R3),I=V/(R1+Rp),V1=I*R1,V2=I*Rp,I2=V2/R2,I3=V2/R3;return{svg:wr('M60 140V50H290V210H60V140M290 50H390V210H290')+mSrc(140,n3(V)+' V')+bx(175,50,0,'R1 = '+n3(R1)+' Ω',n3(V1)+' V')+bx(290,140,1,'R2',n3(V2)+' V')+bx(390,140,1,'R3',n3(V2)+' V')+ar(100,50,0,'I')+ar(290,85,1.57,'I2')+ar(390,85,1.57,'I3')+`<circle cx="290" cy="50" r="7" fill="#14242e"/>`,
+s:['KCL di simpul atas: I = I2 + I3 → '+fa(I)+' = '+fa(I2)+' + '+fa(I3),'KVL loop kiri: V = V1 + V2 → '+n3(V)+' = '+n3(V1)+' + '+n3(V2)+' V','KVL loop kanan: V2 − V3 = 0, karena R2 dan R3 paralel.'],build:()=>({v:V,r:[[R1,200,192,0],[R2,320,240,1],[R3,450,240,1]],w:[['V+',0],[1,2],[2,4],[3,'V-'],[5,3]]})}},
+q:['Arus masuk simpul 5 A, satu cabang keluar 2 A. Berapa arus cabang lainnya (A)?',3]},
+vd:{n:'Pembagi tegangan',k:'Dua resistor seri membagi tegangan sumber sebanding dengan nilai resistansinya.',r:'Vout = Vin × R2 ÷ (R1 + R2)',
+p:['Rangkaian sensor cahaya (LDR) atau suhu (NTC) ke mikrokontroler.','Potensiometer volume. Perhatikan: beban pada keluaran menurunkan Vout.'],
+i:[['V','Vin (V)',12],['R1','R1 (Ω)',600],['R2','R2 (Ω)',600],['RL','Beban RL (Ω)',6000]],
+calc:({V,R1,R2,RL})=>{const vo=V*R2/(R1+R2),rp=R2*RL/(R2+RL),vl=V*rp/(R1+rp);return{svg:wr('M60 140V40H220V220H60V140M220 130H350V220H220')+mSrc(140,n3(V)+' V')+bx(220,85,1,'R1',n3(R1)+' Ω')+bx(220,175,1,'R2',n3(R2)+' Ω')+bx(350,175,1,'RL',n3(RL)+' Ω')+tx(260,122,'Vout = '+n3(vl)+' V','#0a7a35'),
+s:['Tanpa beban: Vout = '+n3(V)+' × '+n3(R2)+' ÷ ('+n3(R1)+' + '+n3(R2)+') = '+n3(vo)+' V','Dengan beban: R2 paralel RL = '+n3(rp)+' Ω, Vout = '+n3(vl)+' V','Turun '+n3((1-vl/vo)*100)+'% akibat beban. Pilih RL jauh lebih besar dari R2.'],build:()=>({v:V,r:[[R1,160,192,0],[R2,260,240,1],[RL,390,240,1]],m:[540,240],w:[['V+',0],[1,2],[2,4],[3,'V-'],[5,3],[2,'M0'],[3,'M1']]})}},
+q:['Vin 9 V, R1 = 2000 Ω, R2 = 1000 Ω tanpa beban. Berapa Vout (V)?',3]},
+id:{n:'Pembagi arus',k:'Arus total terbagi pada cabang paralel. Cabang dengan resistansi lebih kecil mendapat arus lebih besar.',r:'I1 = It × R2 ÷ (R1 + R2),  I2 = It × R1 ÷ (R1 + R2)',
+p:['Resistor shunt untuk memperbesar batas ukur amperemeter: Rs = Rm × Im ÷ (I − Im).','Membagi arus beban ke beberapa resistor daya agar panasnya tersebar.'],
+i:[['I','Arus total It (mA)',30],['R1','R1 (Ω)',600],['R2','R2 (Ω)',1200]],
+calc:({I,R1,R2})=>{const i=I/1000,I1=i*R2/(R1+R2),I2=i-I1,V=I1*R1;return{svg:wr('M60 140V50H380V220H60V140M250 50V220')+mSrc(140,'It = '+n3(I)+' mA')+bx(250,135,1,'R1',n3(R1)+' Ω')+bx(380,135,1,'R2',n3(R2)+' Ω')+ar(130,50,0,'It')+ar(250,80,1.57,'I1')+ar(380,80,1.57,'I2'),
+s:['I1 = '+n3(I)+' × '+n3(R2)+' ÷ '+n3(R1+R2)+' = '+fa(I1),'I2 = '+n3(I)+' × '+n3(R1)+' ÷ '+n3(R1+R2)+' = '+fa(I2),'Cek: I1 + I2 = '+fa(i)+', tegangan kedua cabang sama = '+n3(V)+' V'],build:()=>({v:+V.toPrecision(4),r:[[R1,320,240,1],[R2,450,240,1]],a:[190,192],w:[['V+','A0'],['A1',0],[0,2],[1,'V-'],[3,1]]})}},
+q:['It = 3 A, R1 = 10 Ω, R2 = 20 Ω. Berapa I1 (A)?',2]}};
+let topic='ohm',make_=null;
+function matCalc(){const t=TOPIC[topic],v={};for(const[k]of t.i){v[k]=parseFloat($('m_'+k).value);if(!(v[k]>0&&isFinite(v[k]))){$('msteps').textContent='Isi semua nilai dengan angka lebih besar dari 0.';make_=null;return}}
+const o=t.calc(v);make_=o.build;$('msvg').innerHTML=o.svg;$('msteps').innerHTML='<ol>'+o.s.map(x=>'<li>'+x+'</li>').join('')+'</ol>'}
+function matShow(k){topic=k;const t=TOPIC[k];document.querySelectorAll('[data-top]').forEach(b=>b.classList.toggle('p',b.dataset.top===k));
+$('mbody').innerHTML='<h2>'+t.n+'</h2><p>'+t.k+'</p><p><b>'+t.r+'</b></p><h3>Simulasi</h3><div class="row">'+t.i.map(([id,l,d])=>'<label>'+l+'<input type="number" step="any" id="m_'+id+'" value="'+d+'"></label>').join('')+'</div><svg id="msvg" viewBox="0 0 480 260" style="width:100%;max-width:620px;background:#fff;color:#14242e;border-radius:10px;font-size:15px" role="img" aria-label="Skema '+t.n+'"></svg><div id="msteps" aria-live="polite"></div><button class="p" id="mtry">Coba di papan rancang dan 3D AR</button><h3>Penerapan</h3><ul>'+t.p.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>Cek pemahaman</h3><p>'+t.q[0]+'</p><div class="row"><input id="mans" style="width:120px" inputmode="decimal" aria-label="Jawaban"><button id="mcek">Periksa</button></div><p id="mfb" aria-live="polite"></p>';
+t.i.forEach(([id])=>$('m_'+id).oninput=matCalc);$('mcek').onclick=()=>{const a=num($('mans').value);$('mfb').textContent=Math.abs(a-t.q[1])<=.01*t.q[1]?'Benar.':isNaN(a)?'Tulis jawaban berupa angka.':'Belum tepat. Gunakan rumus di atas, lalu coba lagi.'};
+$('mtry').onclick=()=>{if(!make_)return;const d=make_();C=[];W=[];sel=pend=null;const v=make('V',60,240,1,d.v),rs=d.r.map(([val,x,y,rot])=>make('R',x,y,rot,val,.25)),m=d.m&&make('M',d.m[0],d.m[1],1),a=d.a&&make('A',d.a[0],d.a[1]);
+const T=p=>p==='V+'?v.id*2:p==='V-'?v.id*2+1:p==='M0'?m.id*2:p==='M1'?m.id*2+1:p==='A0'?a.id*2:p==='A1'?a.id*2+1:null;
+// nomor terminal resistor: 0,1 = R pertama, 2,3 = R kedua, dan seterusnya
+d.w.forEach(pair=>W.push(pair.map(p=>T(p)??rs[p>>1].id*2+(p&1))));
+solve();rs.forEach(c=>{const P=res.el[c.id].V**2/c.val;c.rating=[.25,.5,1,2,3,5,10,15,20,25,50].find(w=>w>=2*P)||50;c.blown=false});$('nB').click();render()};
+matCalc()}
+document.querySelectorAll('[data-top]').forEach(b=>b.onclick=()=>matShow(b.dataset.top));
+const hideMat=()=>{$('mat').hidden=true;$('nM').classList.remove('p')};
+$('nB').addEventListener('click',hideMat);$('nL').addEventListener('click',hideMat);
+$('nM').onclick=()=>{nav(false);$('bld').hidden=true;$('nB').classList.remove('p');$('mat').hidden=false;$('nM').classList.add('p')};
+matShow('ohm');
+// analisis & teorema pada rangkaian 2 sumber: V1-R1-simpul A-R3-V2, R2 dari A ke acuan (beban)
+function anaDraw(cv,o={}){cv.width=1200;cv.height=760;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1200,760);g.scale(2,2);g.lineJoin='round';
+const line=(p,c='#37474f',w=3)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()},text=(t,x,y,c='#14242e',s=16)=>{g.fillStyle=c;g.font='bold '+s+'px Arial';g.textAlign='center';g.fillText(t,x,y)};
+const clear=(x,y,w,h)=>{g.fillStyle='#fff';g.fillRect(x,y,w,h)};line([[80,90],[520,90],[520,290],[80,290],[80,90]]);line([[300,90],[300,290]]);
+const res=(x,y,v,t)=>{clear(v?x-14:x-34,v?y-34:y-14,v?28:68,v?68:28);const p=[];for(let i=0;i<=8;i++){const a=-33+i*8.25,b=i%8?(i%2?10:-10):0;p.push(v?[x+b,y+a]:[x+a,y+b])}line(p,'#14242e');text(t,v?x+62:x,v?y+5:y-22)};
+const src=(x,y,t,c='#d32f2f')=>{clear(x-26,y-26,52,52);g.beginPath();g.arc(x,y,24,0,7);g.strokeStyle=c;g.lineWidth=3;g.stroke();text('+',x,y-5,c,20);text('−',x,y+18,'#14242e',20);text(t,x+(x<300?48:-52),y+44)};
+const short=(y,t)=>text(t,y,200,'#8a949a',13);
+const a=o.left!==undefined?o.left:S2.V1,b=o.right!==undefined?o.right:S2.V2;
+if(a)src(80,190,'V='+f(a));else if(!o.ammL)short(125,'sumber = 0');if(b)src(520,190,'V='+f(b));else if(!o.ammR)short(475,'sumber = 0');
+for(const[on,x]of[[o.ammL,80],[o.ammR,520]])if(on){clear(x-24,166,48,48);g.beginPath();g.arc(x,190,22,0,7);g.strokeStyle='#0a7a35';g.lineWidth=3;g.stroke();text('A',x,197,'#0a7a35',20)}
+res(190,90,0,'R1='+f(S2.R1)+'Ω');res(410,90,0,'R3='+f(S2.R3)+'Ω');
+if(o.load==='open'){clear(286,156,28,68);[156,224].forEach(y=>{g.beginPath();g.arc(300,y,6,0,7);g.strokeStyle='#14242e';g.stroke()});text('terbuka',340,195,'#c62828')}else if(o.load==='short'){text('dihubung singkat',370,195,'#c62828')}else res(300,190,1,(o.load==='RL'?'RL':'R2='+f(S2.R2)+'Ω'));
+g.beginPath();g.arc(300,90,6,0,7);g.fillStyle='#14242e';g.fill();text('A',300,75,'#1d5fd1',18);text('acuan 0 V',300,315,'#14242e',14)}
+let S2={V1:12,V2:6,R1:100,R2:200,R3:100},meth='simpul';
+const mI=i=>(i<-1e-12?'−':'')+fa(Math.abs(i)),vv=x=>f(+x.toPrecision(4))+' V',oh=x=>f(+x.toPrecision(4))+' Ω';
+function solveAna(){const{V1,V2,R1,R2,R3}=S2,D=(R1+R2)*(R2+R3)-R2*R2,m1=(V1*(R2+R3)-R2*V2)/D,m2=((R1+R2)*-V2+R2*V1)/D;
+const G=1/R1+1/R2+1/R3,Va=(V1/R1+V2/R3)/G,one=(v,r,o)=>v/r/(1/R1+1/R2+1/R3),Va1=one(V1,R1),Va2=one(V2,R3);
+const Vth=(V1/R1+V2/R3)/(1/R1+1/R3),Rth=R1*R3/(R1+R3),In=V1/R1+V2/R3,Il=Vth/(Rth+R2),Iln=In*Rth/(Rth+R2);
+const row=(va,i2)=>[va,(V1-va)/R1,i2===undefined?va/R2:i2,(va-V2)/R3];
+return{D,m1,m2,Va,Va1,Va2,Vth,Rth,In,Il,all:{'Arus Loop':[(m1-m2)*R2,m1,m1-m2,m2],'Simpul':row(Va),'Superposisi':row(Va1+Va2),'Thevenin':row(Il*R2,Il),'Norton':row(Iln*R2,Iln)}}}
+const METH={
+simpul:['Tegangan Simpul',r=>{const{V1,V2,R1,R2,R3}=S2;return[['Konsep tegangan simpul',['Pilih simpul acuan (0 V) di bagian bawah.','Simpul A adalah yang dicari: VA.','Gunakan KCL: arus keluar simpul berjumlah nol.'],'Pada metode tegangan simpul, yang dicari adalah tegangan titik A terhadap acuan, bukan arus loop.'],
+['Persamaan KCL di simpul A',['(VA − V1)/R1 + VA/R2 + (VA − V2)/R3 = 0','VA·(1/'+f(R1)+' + 1/'+f(R2)+' + 1/'+f(R3)+') = '+f(V1)+'/'+f(R1)+' + '+f(V2)+'/'+f(R3),'VA = '+vv(r.Va),'I R1 = (V1 − VA)/R1 = '+mI((V1-r.Va)/R1),'I R2 = VA/R2 = '+mI(r.Va/R2),'I R3 = (VA − V2)/R3 = '+mI((r.Va-V2)/R3)],'Jumlahkan arus di simpul A, selesaikan VA, lalu hitung arus tiap cabang dengan hukum Ohm.']]}],
+super:['Superposisi',r=>{const{V1,V2,R1,R2,R3}=S2;return[['Konsep superposisi',['Rangkaian linear dengan beberapa sumber:','hitung pengaruh tiap sumber satu per satu,','sumber tegangan lain dihubung singkat,','lalu jumlahkan hasilnya (perhatikan arah).','Daya tidak boleh dijumlahkan langsung.'],'Superposisi menghitung pengaruh setiap sumber secara terpisah, lalu menjumlahkannya.'],
+['Hanya V1 aktif',['V2 diganti kawat.','VA\u2032 = (V1/R1) ÷ (1/R1 + 1/R2 + 1/R3)','VA\u2032 = '+vv(r.Va1),'I R2\u2032 = '+mI(r.Va1/R2)],'Matikan sumber kedua, lalu hitung tegangan simpul akibat sumber pertama.',{right:0}],
+['Hanya V2 aktif',['V1 diganti kawat.','VA\u2033 = (V2/R3) ÷ (1/R1 + 1/R2 + 1/R3)','VA\u2033 = '+vv(r.Va2),'I R2\u2033 = '+mI(r.Va2/R2)],'Sekarang matikan sumber pertama.',{left:0}],
+['Jumlahkan',['VA = VA\u2032 + VA\u2033 = '+vv(r.Va1)+' + '+vv(r.Va2),'VA = '+vv(r.Va1+r.Va2),'I R2 = I R2\u2032 + I R2\u2033 = '+mI((r.Va1+r.Va2)/R2),'Hasilnya sama dengan arus loop.'],'Jumlahkan kedua hasil untuk memperoleh nilai sebenarnya.']]}],
+thev:['Thevenin & Norton',r=>{const{V1,V2,R1,R2,R3}=S2;return[['Thevenin: VTH (beban dilepas)',['Beban R2 dilepas dari titik A.','VTH = (V1/R1 + V2/R3) ÷ (1/R1 + 1/R3)','VTH = '+vv(r.Vth)],'Teorema Thevenin menyederhanakan rangkaian menjadi satu sumber tegangan dan satu resistansi seri. Pertama, lepas beban, lalu cari tegangan terbukanya.',{load:'open'}],
+['RTH (sumber dimatikan)',['Sumber tegangan diganti kawat.','RTH = R1 paralel R3 = '+oh(r.Rth),'I beban = VTH ÷ (RTH + R2) = '+mI(r.Il)],'Matikan semua sumber, hitung resistansi dilihat dari terminal beban, lalu pasang kembali bebannya.',{left:0,right:0,load:'open'}],
+['Norton: IN (beban dihubung singkat)',['IN = V1/R1 + V2/R3 = '+mI(r.In),'RN = RTH = '+oh(r.Rth),'I beban = IN × RN ÷ (RN + R2) = '+mI(r.In*r.Rth/(r.Rth+R2)),'Cek: VTH = IN × RN = '+vv(r.In*r.Rth)],'Teorema Norton memakai sumber arus paralel resistansi. Arus Norton adalah arus hubung singkat pada terminal beban. Ini hanya perhitungan, jangan menghubung singkat sumber asli.',{load:'short'}]]}],
+mpt:['Transfer Daya Maksimum',r=>{const R2=S2.R2,P=r.Il*r.Il*R2,Pm=r.Vth*r.Vth/(4*r.Rth);return[['Konsep transfer daya maksimum',['Beban menerima daya terbesar jika RL = RTH.','P maksimum = VTH² ÷ (4 × RTH)','Pada kondisi itu efisiensi terhadap sumber','Thevenin hanya 50%.'],'Daya beban paling besar terjadi ketika resistansi beban sama dengan resistansi Thevenin.',{load:'RL'}],
+['Perhitungan',['RTH = '+oh(r.Rth)+',  VTH = '+vv(r.Vth),'RL = RTH = '+oh(r.Rth),'P maksimum = '+fw(Pm),'Dengan R2 = '+oh(R2)+': P = '+fw(P),'Grafik pada halaman memperlihatkan puncaknya.'],'Bandingkan daya pada beban sekarang dengan daya maksimum.',{load:'RL'}]]}],
+resip:['Resiprositas',r=>{const{R1,R2,R3}=S2,V=S2.V1||S2.V2,Ia=V/(R1+R2*R3/(R2+R3))*R2/(R2+R3),Ib=V/(R3+R1*R2/(R1+R2))*R2/(R1+R2);return[['Konsep resiprositas',['Berlaku untuk rangkaian linear, satu sumber.','Jika sumber dan amperemeter ditukar tempat,','arus yang terbaca tetap sama.','Di sini dipakai satu sumber '+f(V)+' V.'],'Teorema resiprositas: posisi sumber tegangan dan alat ukur arus ideal boleh ditukar, arusnya tetap sama.',{left:V,right:0,ammR:1}],
+['Keadaan 1: sumber di kiri',['Amperemeter di cabang R3 (kanan).','RT = R1 + (R2 paralel R3)','I = '+mI(Ia)],'Ukur arus di cabang kanan.',{left:V,right:0,ammR:1}],
+['Keadaan 2: sumber di kanan',['Amperemeter di cabang R1 (kiri).','RT = R3 + (R1 paralel R2)','I = '+mI(Ib),Math.abs(Ia-Ib)<1e-9?'SAMA dengan keadaan 1. Terbukti.':'Tidak sama.'],'Setelah ditukar, arusnya tetap sama.',{left:0,right:V,ammL:1}]]}],
+loop:['Arus Loop',r=>{const{V1,V2,R1,R2,R3}=S2;return[['Persamaan arus loop',['Jumlah Loop = (B − N) + 1 = ('+(V1&&V2?'5 − 4':'4 − 3')+') + 1 = 2',f(R1+R2)+' I1 − '+f(R2)+' I2 = '+f(V1),'−'+f(R2)+' I1 + '+f(R2+R3)+' I2 = '+f(-V2),'D = '+f(r.D),'I1 = '+mI(r.m1),'I2 = '+mI(r.m2),'I R2 = I1 − I2 = '+mI(r.m1-r.m2)],'Kedua arus loop dibuat searah jarum jam. Sumber kanan melawan arah loop dua, sehingga bertanda negatif.',{loops:1}]]}]};
+function anaPages(k){const r=solveAna();return METH[k][1](r).map(([t,lines,say,o={}])=>{const cv=document.createElement('canvas');anaDraw(cv,o);return{t,lines,say,base:cv,loop:o.loops?-1:undefined,showLoops:o.loops}})}
+function mptSvg(r){const max=4*r.Rth>S2.R2*1.2?4*r.Rth:S2.R2*1.2,Pm=r.Vth**2/(4*r.Rth)||1,P=R=>r.Vth**2*R/(r.Rth+R)**2,X=R=>40+R/max*420,Y=p=>190-p/Pm*160,dot=(R,c,t)=>`<circle cx="${X(R)}" cy="${Y(P(R))}" r="6" fill="${c}"/><text x="${X(R)+8}" y="${Y(P(R))-6}" fill="${c}">${t}</text>`;
+return`<svg viewBox="0 0 480 220" style="width:100%;max-width:620px;background:#fff;color:#14242e;font-size:13px" role="img" aria-label="Grafik daya beban"><path d="M40 20V190H465" fill="none" stroke="#14242e"/><path d="M${[...Array(101)].map((_,i)=>X(i*max/100)+' '+Y(P(i*max/100))).join(' L')}" fill="none" stroke="#1d5fd1" stroke-width="3"/>${dot(r.Rth,'#c62828','RL = RTH')}${dot(S2.R2,'#0a7a35','R2')}<text x="44" y="16">P beban</text><text x="400" y="210">RL (Ω)</text></svg>`}
+function anaShow(){for(const k of['V1','V2','R1','R2','R3']){const v=parseFloat($('a_'+k).value);if(!isFinite(v)||v<0||(k[0]==='R'&&!v))return $('aout').textContent='R harus lebih dari 0 dan V tidak boleh negatif.';S2[k]=v}
+if(!S2.V1&&!S2.V2)return $('aout').textContent='Minimal satu sumber harus lebih dari 0 V.';const r=solveAna();anaDraw($('acv'));
+document.querySelectorAll('[data-am]').forEach(b=>b.classList.toggle('p',b.dataset.am===meth));
+const names=['Tegangan VA','Arus R1','Arus R2 (beban)','Arus R3'],ref=r.all['Arus Loop'],same=Object.values(r.all).every(a=>a.every((v,i)=>Math.abs(v-ref[i])<1e-9*(1+Math.abs(v))));
+$('aout').innerHTML='<h2>'+METH[meth][0]+'</h2>'+METH[meth][1](r).map(([t,l])=>'<h3>'+t+'</h3><p>'+l.join('<br>')+'</p>').join('')+(meth==='mpt'?mptSvg(r):'')+'<button class="p" id="aguru">Asisten jelaskan</button><h3>Perbandingan dengan arus loop</h3>'+table([['Besaran',...Object.keys(r.all)],...names.map((n,i)=>[n,...Object.values(r.all).map(a=>i?mI(a[i]):vv(a[i]))])])+'<p><b>'+(same?'Semua metode memberi hasil yang SAMA.':'Ada perbedaan, periksa data.')+'</b> Arus positif: R1 ke simpul A, R2 ke bawah, R3 dari A ke sumber kanan.</p>';
+$('aguru').onclick=()=>{stopVoice();const pages=anaPages(meth),loops=[[190,190,'I1'],[410,190,'I2']].map(([x,y])=>({x,y,pts:x<300?[[80,90],[300,90],[300,290],[80,290]]:[[300,90],[520,90],[520,290],[300,290]],shape:loopShape({x,y,r:42})}));
+const last={t:'Kesimpulan',lines:['Arus beban R2 = '+mI(ref[2]),'Tegangan VA = '+vv(ref[0]),meth==='resip'?'Resiprositas memakai satu sumber saja.':'Hasil sama dengan metode arus loop.'],say:'Itulah hasilnya. Coba ubah nilai sumber dan resistor, lalu bandingkan lagi.',base:$('acv')};
+T={pages:[...pages,last],base:$('acv'),loops};$('guru3').hidden=false;$('guru3').scrollTop=0;prevT=performance.now();page(0);requestAnimationFrame(tick)}}
+function anaBoard(){C=[];W=[];sel=pend=null;const{V1,V2,R1,R2,R3}=S2,v=(x,val)=>val?make('V',x,240,1,val):null,a=v(60,V1),b=v(540,V2),r=[[R1,170,192,0],[R2,300,240,1],[R3,430,192,0]].map(([val,x,y,rot])=>make('R',x,y,rot,val)),t=c=>c.id*2,u=c=>c.id*2+1,w=(p,q)=>W.push([p,q]);
+w(t(r[0]),a?t(a):u(r[1]));if(a)w(u(a),u(r[1]));w(u(r[0]),t(r[1]));w(t(r[1]),t(r[2]));w(u(r[2]),b?t(b):u(r[1]));if(b)w(u(b),u(r[1]));
+solve();r.forEach(c=>{const P=res.el[c.id].V**2/c.val;c.rating=[.25,.5,1,2,3,5,10,15,20,25,50].find(x=>x>=2*P)||50;c.blown=false});$('nB').click();render()}
+document.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{meth=b.dataset.am;anaShow()});
+document.querySelectorAll('#ana input').forEach(i=>i.oninput=anaShow);$('atry').onclick=anaBoard;
+const hideAna=()=>{$('ana').hidden=true;$('nA').classList.remove('p')};['nB','nL','nM'].forEach(id=>$(id).addEventListener('click',hideAna));
+$('nA').onclick=()=>{nav(false);hideMat();$('bld').hidden=true;$('nB').classList.remove('p');$('ana').hidden=false;$('nA').classList.add('p')};
+anaShow();
+// undo / redo
+function record(){if(drag)return;const k=JSON.stringify({C,W,nid});if(k!==hist[hi]){hist=hist.slice(0,hi+1);hist.push(k);if(hist.length>100)hist.shift();hi=hist.length-1}$('undo').disabled=hi<1;$('redo').disabled=hi>=hist.length-1}
+function apply(d){C=d.C;W=d.W;nid=d.nid;sel=pend=null;resType=C.some(c=>c.type==='R'&&isCer(c))?'cer':'ax';labUpdate()}
+const step=n=>{if(!hist[hi+n])return;hi+=n;apply(JSON.parse(hist[hi]));render()};
+$('undo').onclick=()=>step(-1);$('redo').onclick=()=>step(1);
+// Hapus komponen atau kabel yang sedang dipilih dengan tombol Delete/Backspace.
+// Berlaku lintas mode simulasi; jangan menangkap tombol saat pengguna mengetik di field.
+function deleteSelected(){
+ if(sel===null||sel===undefined)return false;
+ if(typeof sel==='string'&&/^w\d+$/.test(sel)){
+  const i=Number(sel.slice(1));if(i<0||i>=W.length)return false;
+  W.splice(i,1);sel=null;pend=null;drag=null;wireDrag=null;
+ }else{
+  const c=byId(sel);if(!c)return false;
+  W=W.filter(w=>owner(w[0])!==c.id&&owner(w[1])!==c.id);
+  C=C.filter(o=>o.id!==c.id);sel=null;pend=null;drag=null;
+ }
+ render();if(!$('b3d').hidden)build3();
+ $('bhint').textContent='Objek terpilih berhasil dihapus.';
+ return true;
+}
+addEventListener('keydown',e=>{
+ const tag=e.target&&e.target.tagName;
+ if(e.target&&(/INPUT|SELECT|TEXTAREA/.test(tag)||e.target.isContentEditable))return;
+ if(e.key==='Delete'||e.key==='Backspace'){
+  if(deleteSelected()){e.preventDefault();e.stopPropagation();}
+  return;
+ }
+ if(!(e.ctrlKey||e.metaKey)||$('bld').hidden||!$('js').hidden||!$('b3d').hidden)return;
+ const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();step(e.shiftKey?1:-1)}else if(k==='y'){e.preventDefault();step(1)}
+});
+// proyek: hanya data yang dikenal yang dimuat
+function clean(d){if(!d||!Array.isArray(d.C)||!Array.isArray(d.W)||d.C.length>60||d.W.length>200)throw 0;const pos=(v,z)=>v>0&&isFinite(v)?+v:z,ids=new Set();
+const c=d.C.map(o=>{if(!NAME[o.type]||!Number.isInteger(o.id)||o.id<1||ids.has(o.id)||!isFinite(o.x)||!isFinite(o.y))throw 0;ids.add(o.id);return{id:o.id,type:o.type,x:+o.x,y:+o.y,rot:o.rot&3,val:pos(o.val,DEF[o.type]),rating:WATT[o.rating]?+o.rating:.25,watt:pos(o.watt,5),color:LAMPC.some(a=>a[0]===o.color)?o.color:'#ffd27a',ah:pos(o.ah,7),vmax:pos(o.vmax,16),pos:o.pos>=0&&o.pos<=1?+o.pos:.5,on:o.on!==false,blown:o.blown===true,why:String(o.why||'').replace(/[<>&]/g,'').slice(0,100)}});
+const w=d.W.map(a=>{const p=[+a[0],+a[1]];if(!p.every(t=>Number.isInteger(t)&&ids.has(owner(t))&&(t<1e5||c.some(o=>o.id===owner(t)&&o.type==='P'))))throw 0;return p.concat(Array.isArray(a[2])?[+a[2][0]||0,+a[2][1]||0]:[])});return{C:c,W:w,nid:Math.max(0,...ids)+1}}
+const say=t=>$('pmsg').textContent=t,KEY='proyek-rangkaian';
+const all=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+const store=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));return true}catch(e){return false}};
+function list(pick){const s=$('plist'),n=Object.keys(all());s.innerHTML='';if(!n.length)s.add(new Option('(belum ada proyek)',''));n.forEach(k=>s.add(new Option(k,k)));if(pick)s.value=pick}
+const pname=()=>$('pname').value.trim()||'Rangkaian saya';
+$('psave').onclick=()=>{const o=all(),n=pname(),had=Object.hasOwn(o,n);o[n]={C,W,nid};if(!store(o))return say('Browser tidak mengizinkan penyimpanan. Gunakan Unduh file proyek.');list(n);say('Proyek "'+n+'" '+(had?'diperbarui.':'disimpan.'))};
+function open_(d,n){try{apply(clean(d))}catch(e){return say('Data proyek tidak valid.')}$('pname').value=n;render();say('Proyek "'+n+'" dibuka. Tekan Undo untuk kembali.')}
+$('popen').onclick=()=>{const n=$('plist').value;if(n)open_(all()[n],n)};
+let armed='';
+$('pdel').onclick=()=>{const n=$('plist').value;if(!n)return;if(armed!==n){armed=n;return say('Tekan Hapus proyek sekali lagi untuk menghapus "'+n+'".')}const o=all();delete o[n];store(o);armed='';list();say('Proyek "'+n+'" dihapus.')};
+$('plist').onchange=()=>armed='';
+$('pexp').onclick=async()=>{const n=pname(),filename=n.replace(/[^\w\- ]+/g,'').trim().replace(/ +/g,'-')||'rangkaian',data=new Blob([JSON.stringify({C,W,nid})],{type:'application/json'});
+try{if(saver)await saver.save({filename:filename+'.json',data});else if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}else return say('Tampilan ini tidak mengizinkan unduhan. Gunakan tombol Simpan.');say('File proyek diunduh.')}catch(e){say(e.code==='declined'?'Unduhan dibatalkan.':'File belum tersimpan. Gunakan tombol Simpan.')}};
+$('pimp').onclick=()=>$('pfile').click();
+$('pfile').onchange=async()=>{const file=$('pfile').files[0];if(!file)return;try{open_(JSON.parse(await file.text()),file.name.replace(/\.json$/i,''))}catch(e){say('File tidak dapat dibaca.')}$('pfile').value=''};
+list();
+hint();render();nav(false);
+})();
+</script>
+
+<script>
+(()=>{
+const _$=id=>document.getElementById(id);
+let maPending='';
+
+function maTpl(t){
+  _$('masheet').className=t;
+  document.querySelectorAll('[data-mt]').forEach(b=>b.classList.toggle('p',b.dataset.mt===t));
+}
+document.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>maTpl(b.dataset.mt));
+
+function maFit(){
+  _$('masheet').style.zoom=Math.min(1,(innerWidth-20)/794);
+}
+addEventListener('resize',()=>{if(!_$('ma').hidden)maFit()});
+
+function maHeader(sub,title,tag){
+  return `<div class="mhd"><div class="msub">${sub}</div><b>${title}</b><span class="mtag">${tag}</span></div>`;
+}
+function maFooter(pageNo,total){
+  return `<div class="mft"><span>Modul Ajar Pembelajaran Mendalam (PM) • SMK Teknik Instalasi Tenaga Listrik</span><span>Halaman ${pageNo} / ${total}</span></div>`;
+}
+function maTable(rows){
+  return '<table>'+rows.map((r,i)=>'<tr>'+r.map(v=>i?`<td>${v}</td>`:`<th>${v}</th>`).join('')+'</tr>').join('')+'</table>';
+}
+function maList(items,ord=true){
+  const t=ord?'ol':'ul';
+  return `<${t}>`+items.map(x=>`<li>${x}</li>`).join('')+`</${t}>`;
+}
+function maLines(n){return '<div class="mline"></div>'.repeat(n)}
+
+function buildModulAjarHTML(ctx){
+  const {topik,subtopik,alatRows,langkah,keselamatan,perhitunganHTML,hasilTabelHTML,pertanyaan,rubrikRows,vSumber,ringkasan}=ctx;
+  const sub='SMK NEGERI …………… | DASAR-DASAR TEKNIK KETENAGALISTRIKAN (FASE E)';
+  const p1 = `<div class="mpage">`
+    + maHeader(sub, 'MODUL AJAR PEMBELAJARAN MENDALAM', 'Topik: ' + topik)
+    + `<h2 class="mtitle">I. Identitas Umum</h2>`
+    + maTable([
+      ['Komponen Identitas','Keterangan (Dapat Diedit Langsung)'],
+      ['Satuan Pendidikan','SMK Negeri …………… (Silakan Sesuaikan)'],
+      ['Penyusun','Tim Guru Program Keahlian Teknik Ketenagalistrikan (TITL)'],
+      ['Tahun Pelajaran / Semester','2026/2027 / Ganjil'],
+      ['Mata Pelajaran','Dasar-Dasar Teknik Ketenagalistrikan'],
+      ['Fase / Kelas','Fase E / Kelas X SMK'],
+      ['Topik / Materi Pokok','Analisis Rangkaian Listrik DC — ' + topik + ' (' + subtopik + ')'],
+      ['Alokasi Waktu','4 Pertemuan × 10 JP × 45 Menit (Total 40 JP)'],
+      ['Media Pembelajaran','Lab AR Rangkaian Listrik DC (Simulator 2D/3D) &amp; Trainer Bengkel']
+    ])
+    + `<h2 class="mtitle">II. Identifikasi</h2>`
+    + `<h3>1. Pengetahuan Prasyarat &amp; Kesiapan Peserta Didik</h3>`
+    + `<p>Murid sudah memahami konsep besaran listrik (tegangan listrik, kuat arus listrik, dan hambatan listrik). Berdasarkan asesmen awal, tingkat pemahaman murid bervariasi sehingga pembelajaran dirancang menggunakan diferensiasi kelompok (<b>Skema 1</b> untuk murid yang sudah menguasai dasar, dan <b>Skema 2</b> dengan stimulus bacaan bagi yang memerlukan penguatan) terkait <b>${topik.toLowerCase()}</b>.</p>`
+    + `<h3>2. Karakteristik Materi Pelajaran</h3>`
+    + `<p>Mengembangkan pengetahuan teoritis dan keterampilan analisis rangkaian listrik menggunakan <b>Hukum Ohm</b>, <b>Daya &amp; Energi Listrik</b>, <b>Hukum Kirchhoff (KCL &amp; KVL)</b>, dan <b>Metode Mesh / Arus Loop</b> pada rangkaian listrik arus searah (DC). Materi ini juga mengaitkan upaya penghematan energi listrik dalam kehidupan sehari-hari dan menjadi fondasi analisis listrik AC pada Fase F.</p>`
+    + `<h3>3. Dimensi Profil Lulusan (4 Dimensi Utama)</h3>`
+    + maList([
+      '<b>Penalaran Kritis:</b> Menganalisis besaran listrik menggunakan hukum kelistrikan dan mengevaluasi selisih data hitung teoritis vs pengukuran aktual.',
+      '<b>Kolaborasi:</b> Bekerja sama dalam kelompok heterogen saat diskusi LKPD, praktikum rangkaian, dan presentasi hasil.',
+      '<b>Kemandirian:</b> Menerapkan prosedur Keselamatan dan Kesehatan Kerja (K3) serta menyelesaikan tugas mandiri/wawancara teknisi secara bertanggung jawab.',
+      '<b>Komunikasi:</b> Menyampaikan gagasan melalui presentasi, infografis Hukum Ohm, dan video tutorial metode analisis rangkaian.'
+    ],false)
+    + `<h2 class="mtitle">III. Desain Pembelajaran</h2>`
+    + `<h3>1. Tujuan Pembelajaran (TP 3.4) &amp; Kompetensi yang Dikembangkan</h3>`
+    + `<p><b>Tujuan Pembelajaran (3.4):</b> Menerapkan hukum-hukum kelistrikan untuk menganalisis rangkaian listrik arus searah (DC).</p>`
+    + maList([
+      'Murid dapat menentukan nilai kuat arus listrik, tegangan listrik, dan hambatan listrik dalam suatu rangkaian listrik menggunakan hukum-hukum kelistrikan.',
+      'Murid dapat menghitung daya dan energi listrik dari suatu beban listrik (termasuk konversi satuan Watt, kW, PK, HP, Ws, Wh, dan kWh).',
+      'Murid dapat menggunakan beberapa metode analisis rangkaian (KCL, KVL, dan Metode Mesh/Arus Loop) untuk menentukan nilai besaran listrik dalam suatu rangkaian listrik sederhana.'
+    ],true)
+    + `<h3>2. Kerangka Pembelajaran Mendalam</h3>`
+    + maTable([
+      ['Aspek Kerangka','Rancangan Penerapan'],
+      ['Praktik Pedagogis','Diskusi kelompok heterogen, demonstrasi, presentasi, kerja kelompok, pembuatan infografis, wawancara teknisi, dan video tutorial.'],
+      ['Lingkungan Pembelajaran','Ruang kelas &amp; Laboratorium Dasar Listrik yang kondusif untuk berdiskusi, berkolaborasi, dan bereksplorasi sesuai K3.'],
+      ['Kemitraan Pembelajaran','Guru mata pelajaran Dasar-Dasar Teknik Ketenagalistrikan dan dunia usaha (teknisi reparasi peralatan listrik / instalatir listrik sekitar).'],
+      ['Pemanfaatan Digital','Lab AR Rangkaian Listrik DC (mode 2D/3D AR, Asisten Kartun, Jobsheet), artikel, video, serta buku teks digital Kemendikbudristek.']
+    ])
+    + maFooter(1,4) + `</div>`;
+
+  const p2 = `<div class="mpage">`
+    + maHeader(sub, 'PENGALAMAN BELAJAR (4 PERTEMUAN) &amp; ASESMEN', 'Berkesadaran • Bermakna • Menggembirakan')
+    + `<h2 class="mtitle">IV. Pengalaman Belajar (4 Pertemuan × 10 JP)</h2>`
+    + `<p><span class="mbadge">Berkesadaran (Mindful)</span><span class="mbadge">Bermakna (Meaningful)</span><span class="mbadge">Menggembirakan (Joyful)</span></p>`
+    + maTable([
+      ['Pertemuan &amp; Prinsip','Langkah-Langkah Pembelajaran Mendalam (Memahami, Mengaplikasi, Merefleksi)'],
+      ['<b>Pertemuan 1: Hukum Ohm</b><br>(10 JP)<br><i>Memahami, Mengaplikasi, Merefleksi</i>',
+        '• <b>Awal:</b> Penyampaian TP &amp; asesmen awal lisan (pertanyaan: apa itu kuat arus, tegangan, dan hambatan?).<br>'
+        + '• <b>Inti (Skema 1 &amp; 2):</b> Kelompok heterogen mendiskusikan Hukum Ohm &amp; mengerjakan LKPD 1 (Skema 2 diawali stimulus bahan bacaan hal. 6–12 buku teks). Presentasi &amp; asesmen formatif 1.<br>'
+        + '• <b>Akhir:</b> Refleksi angket &amp; penugasan membuat <b>infografis Hukum Ohm</b> untuk dipresentasikan pertemuan berikutnya.'],
+      ['<b>Pertemuan 2: Daya &amp; Energi Listrik</b><br>(10 JP)<br><i>Memahami, Mengaplikasi, Merefleksi</i>',
+        '• <b>Awal:</b> Presentasi infografis Hukum Ohm &amp; pertanyaan pemantik: &ldquo;Apa yang kamu ketahui tentang daya dan energi listrik?&rdquo;<br>'
+        + '• <b>Inti:</b> Penjelasan daya/energi &amp; konversi satuan (W, kW, HP, PK, Ws, Wh, kWh). Diskusi LKPD 2, presentasi, dan asesmen formatif 2.<br>'
+        + '• <b>Akhir:</b> Kesimpulan, refleksi, &amp; penugasan <b>wawancara teknisi listrik</b> terkait aplikasi rangkaian listrik di dunia kerja.'],
+      ['<b>Pertemuan 3: Hukum Kirchhoff (KCL &amp; KVL)</b><br>(10 JP)<br><i>Memahami, Mengaplikasi, Merefleksi</i>',
+        '• <b>Awal:</b> Presentasi hasil wawancara teknisi &amp; pertanyaan pemantik arus pada cabang beban rumah tangga (lampu, rice cooker, kipas).<br>'
+        + '• <b>Inti:</b> Kelompok 4 orang berdiskusi tentang KCL dan KVL serta perhitungan sesuai LKPD 3. Presentasi kelompok &amp; asesmen formatif 3.<br>'
+        + '• <b>Akhir:</b> Kesimpulan, refleksi, &amp; rencana pertemuan 4 (Metode Mesh).'],
+      ['<b>Pertemuan 4: Metode Mesh (Arus Loop)</b><br>(10 JP)<br><i>Memahami, Mengaplikasi, Merefleksi</i>',
+        '• <b>Awal:</b> Laporan hasil wawancara/diskusi &amp; pertanyaan pemantik: &ldquo;Apakah ada cara yang lebih sederhana dalam mengetahui besaran listrik?&rdquo;<br>'
+        + `• <b>Inti:</b> Diskusi kelompok Metode Mesh/Arus Loop sesuai LKPD 4 &amp; eksplorasi simulator <b>${topik}</b> (${ringkasan}). Presentasi, asesmen formatif 4, &amp; tugas membuat <b>video tutorial</b> langkah metode Mesh.<br>`
+        + '• <b>Akhir:</b> Kesimpulan metode Mesh, refleksi pembelajaran, dan asesmen sumatif.']
+    ])
+    + `<h2 class="mtitle">V. Asesmen Pembelajaran &amp; Tindak Lanjut</h2>`
+    + maTable([
+      ['Jenis Asesmen','Instrumen, Kriteria &amp; Rencana Tindak Lanjut'],
+      ['<b>Asesmen Awal</b>','Pertanyaan lisan &amp; rubrik Ya/Tidak (kuat arus, tegangan, hambatan). Jika mayoritas mampu → Skema 1; jika belum → Skema 2 (stimulus bacaan).'],
+      ['<b>Asesmen Formatif 1–4</b>','Rubrik Ya/Tidak tiap pertemuan (Hukum Ohm, Daya &amp; Energi, KCL/KVL, Metode Mesh) + rubrik infografis &amp; presentasi wawancara teknisi.'],
+      ['<b>Asesmen Sumatif</b>','Tes tulis pilihan ganda mencakup TP 3.4: Hukum Ohm (V=I×R), daya lampu (P=V×I), pembagi tegangan seri, dan KCL pada titik simpul.'],
+      ['<b>Klasifikasi Nilai Sumatif</b>','<b>&lt; 60</b>: Belum tercapai (pendampingan sebagian besar kriteria &amp; baca ulang buku teks) • <b>61–74</b>: Hampir tercapai (pendampingan kriteria tertentu) • <b>75–100</b>: Sudah tercapai (siap ke materi berikutnya).']
+    ])
+    + `<h2 class="mtitle">VI. Lampiran A — Rubrik Penilaian Praktikum</h2>`
+    + maTable(rubrikRows)
+    + maFooter(2,4) + `</div>`;
+
+  const p3 = `<div class="mpage">`
+    + maHeader(sub, 'LAMPIRAN B: JOBSHEET / LKPD — ' + topik.toUpperCase(), 'Terintegrasi dari Simulator')
+    + maTable([['Nama Siswa','Kelas / Kelompok','Tanggal','Guru Pembimbing'],['&nbsp;','','','']])
+    + `<h3>1. Tujuan Praktik</h3>`
+    + maList([
+      `Merangkai dan menganalisis <b>${topik.toLowerCase()}</b> sesuai skema rangkaian.`,
+      'Menentukan nilai kuat arus listrik, tegangan listrik, hambatan listrik, serta daya dan energi listrik pada beban.',
+      'Menerapkan metode analisis rangkaian (Hukum Ohm, KCL, KVL, dan Metode Mesh/Arus Loop) lalu membandingkan hasil hitung dengan ukur.'
+    ],true)
+    + `<h3>2. Alat dan Bahan</h3>`
+    + alatRows
+    + `<h3>3. Gambar Skema Rangkaian</h3>`
+    + `<canvas id="maCanvas"></canvas>`
+    + `<h3>4. Keselamatan Kerja (K3)</h3>`
+    + maList(keselamatan,true)
+    + maFooter(3,4) + `</div>`;
+
+  const p4 = `<div class="mpage">`
+    + maHeader(sub, 'LEMBAR KERJA, PERHITUNGAN &amp; PENGUKURAN', 'LKPD / Jobsheet Lanjutan')
+    + `<h3>5. Langkah Kerja</h3>`
+    + maList(langkah,true)
+    + `<h3>6. Dasar Perhitungan &amp; Analisis</h3>`
+    + perhitunganHTML
+    + maLines(3)
+    + `<h3>7. Tabel Hasil Perhitungan dan Pengukuran</h3>`
+    + hasilTabelHTML
+    + `<h3>8. Pertanyaan Analisis</h3>`
+    + maList(pertanyaan,true)
+    + maLines(3)
+    + `<h3>9. Kesimpulan</h3>`
+    + maLines(3)
+    + `<p style="display:flex;justify-content:space-between;margin-top:24px"><span>Peserta Didik,<br><br><br>( ………………………… )</span><span>Guru Pembimbing,<br><br><br>( ………………………… )</span></p>`
+    + maFooter(4,4) + `</div>`;
+
+  return (p1 + p2 + p3 + p4).replace(/Ω/g,'ohm');
+}
+
+const DEFAULT_RUBRIK = [
+  ['Aspek Penilaian','Perlu Bimbingan (1)','Cukup (2)','Sangat Baik (3)'],
+  ['<b>Kemandirian &amp; K3 Alat Ukur</b>','Salah memilih batas ukur atau memasang probe amperemeter secara paralel.','Mampu menggunakan multimeter dengan benar namun masih perlu diingatkan terkait kalibrasi/K3.','Mengoperasikan multimeter secara mandiri, tepat batas ukur, dan mematuhi prosedur K3 penuh.'],
+  ['<b>Ketepatan Perakitan Rangkaian</b>','Rangkaian belum berfungsi sesuai skema karena koneksi longgar/salah jalur.','Rangkaian berfungsi sesuai skema namun tata letak kabel kurang rapi.','Rangkaian berfungsi optimal, koneksi kuat, rapi, dan sesuai desain instalasi.'],
+  ['<b>Penalaran Kritis (Analisis Data)</b>','Belum mampu menjelaskan perbedaan hasil hitung dan hasil ukur.','Mampu membandingkan data hitung dan ukur namun analisis penyebab selisih kurang tepat.','Mampu menganalisis kesesuaian Hukum Ohm/Kirchhoff dan menjelaskan penyebab selisih ukur secara logis.']
+];
+
+// Hook untuk membuka dari mode Pelajaran Arus Loop
+window.__openModulAjarFromLesson = function(){
+  if(typeof stopVoice==='function')stopVoice();
+  if(typeof setPlay==='function')setPlay(false);
+  const P = typeof watts==='function' ? watts() : [0,0,0,0];
+  const D = (S.R1+S.R2)*(S.R2+S.R3+S.R4)-S.R2*S.R2;
+  const ctx = {
+    topik: 'Metode Arus Loop Rangkaian DC',
+    subtopik: 'Analisis 2 Loop dengan SPL &amp; Determinan Matriks',
+    vSumber: f(S.V)+' V',
+    ringkasan: 'L = 2 loop, I1 = '+f(S.I1)+' A, I2 = '+f(S.I2)+' A',
+    alatRows: `<p>Catu daya DC ${f(S.V)} V (minimal ${f(S.I1)} A), saklar, multimeter / 3 amperemeter dan 1 voltmeter, kabel jumper merah &amp; hitam, serta resistor: `+
+      [1,2,3,4].map(i=>`R${i} ${f(S['R'+i])} ohm / min. ${f(2*P[i-1])} W`).join('; ')+'.</p>',
+    keselamatan: [
+      'Rangkai dalam keadaan saklar OFF dan catu daya mati.',
+      'Amperemeter dipasang seri, voltmeter paralel. Periksa polaritas dan batas ukur.',
+      'Resistor dapat panas. Pilih rating daya minimal 2× daya hitung dan jangan disentuh saat bekerja.'
+    ],
+    langkah: [
+      'Rangkai komponen sesuai gambar skema, lalu minta guru memeriksa koneksi.',
+      `Nyalakan catu daya, atur tegangan ${f(S.V)} V, kemudian posisikan saklar ON.`,
+      'Catat pembacaan A1, A2, A3 serta tegangan pada R1 sampai R4 ke dalam tabel hasil.',
+      'Posisikan saklar OFF, matikan catu daya, dan rapikan kembali alat praktik (5R).'
+    ],
+    perhitunganHTML: `<p>L = (B − N) + 1 = (5 − 4) + 1 = 2 loop<br>`+
+      `Loop 1: ${f(S.R1+S.R2)} I1 − ${f(S.R2)} I2 = ${f(S.V)}<br>`+
+      `Loop 2: −${f(S.R2)} I1 + ${f(S.R2+S.R3+S.R4)} I2 = 0<br>`+
+      `Determinan utama D = ${f(D)}</p>`,
+    hasilTabelHTML: maTable([
+      ['Besaran','Hasil Hitung','Hasil Ukur','Selisih'],
+      ...[['I1 / A1',S.I1,'A'],['I R2 / A2',S.Ip,'A'],['I2 / A3',S.I2,'A'],
+          ['V R1',S.U1,'V'],['V R2',S.U2,'V'],['V R3',S.U3,'V'],['V R4',S.U4,'V']]
+          .map(r=>[r[0],f(r[1])+' '+r[2],'',''])
+    ]),
+    pertanyaan: [
+      'Mengapa arus pada R2 sama dengan I1 − I2?',
+      'Berapa tegangan pada saklar saat kondisi OFF? Jelaskan penyebabnya.'
+    ],
+    rubrikRows: DEFAULT_RUBRIK
+  };
+  _$('masheet').innerHTML = buildModulAjarHTML(ctx);
+  if(typeof schematic==='function') schematic(_$('maCanvas'));
+  _$('ma').hidden=false; _$('maask').hidden=true; maFit(); maTpl(_$('masheet').className);
+};
+
+// Hook untuk membuka dari mode Rancang Rangkaian
+window.__openModulAjarFromBuilder = function(data){
+  const {kind,B,N,L,Vtxt,Rt,I,Clist,rows,loopHTML,lampHTML,compHTML,warnTxt,drawFn} = data;
+  const info = kind==='Seri'
+    ? ['Arus sama di setiap beban. Tegangan sumber terbagi.',['Mengapa arus tiap resistor sama?','Apa akibatnya jika satu resistor terputus?']]
+    : kind==='Paralel'
+    ? ['Tegangan sama di setiap cabang. Arus total terbagi.',['Mengapa tegangan tiap cabang sama?','Apa akibatnya jika satu cabang terputus?']]
+    : kind==='Gabungan seri-paralel'
+    ? ['Sederhanakan bagian paralel dan seri secara bertahap untuk mendapatkan Rt.',['Resistor mana yang seri dan mana yang paralel?','Cabang mana yang arusnya paling besar? Mengapa?']]
+    : ['Gunakan Hukum Kirchhoff (KCL dan KVL) atau metode arus loop.',['Tentukan arah setiap arus loop pada rangkaian.','Apakah jumlah arus masuk dan keluar simpul sama dengan nol?']];
+  const ctx = {
+    topik: 'Rangkaian Listrik DC: ' + kind,
+    subtopik: `Analisis ${L} Loop (B = ${B}, N = ${N})`,
+    vSumber: Vtxt || 'DC',
+    ringkasan: `B=${B}, N=${N}, L=${L}${Rt?', Rt='+Rt+' ohm':''}${I?', It='+I:''}`,
+    alatRows: maTable([['Kode','Komponen','Spesifikasi / Nilai'], ...Clist]) + (warnTxt?`<p><b>Peringatan: ${warnTxt}</b></p>`:''),
+    keselamatan: [
+      'Saklar OFF dan catu daya mati saat merangkai komponen.',
+      'Pasang fuse seri dengan sumber tegangan, lalu minta guru memeriksa rangkaian.',
+      'Pilih rating daya resistor minimal 2× daya hitung dan jangan lakukan uji over-current pada alat asli.'
+    ],
+    langkah: [
+      'Siapkan seluruh komponen sesuai tabel Alat dan Bahan.',
+      'Rangkai sesuai gambar skema dengan saklar OFF.',
+      'Posisikan saklar ON, lalu ukur tegangan (voltmeter paralel) dan arus (amperemeter seri).',
+      'Catat data ke tabel hasil, bandingkan dengan perhitungan simulator, lalu matikan sumber (5R).'
+    ],
+    perhitunganHTML: `<p>${info[0]}<br>B = ${B}, N = ${N} → L = (${B} − ${N}) + 1 = ${L} loop`+(Rt?`<br>Resistansi total (Rt) = ${Rt} ohm`:'')+(I?`, Arus total (It) = ${I}`:'')+`</p>`+loopHTML,
+    hasilTabelHTML: maTable([['Komponen','V Hitung','I Hitung','Daya','V Ukur','I Ukur'], ...rows.map(r=>[r[0],r[2],r[3],r[4],'',''])]) + lampHTML + compHTML,
+    pertanyaan: info[1],
+    rubrikRows: DEFAULT_RUBRIK
+  };
+  _$('masheet').innerHTML = buildModulAjarHTML(ctx);
+  if(typeof drawFn==='function') drawFn(_$('maCanvas'));
+  _$('ma').hidden=false; _$('maask').hidden=true; maFit(); maTpl(_$('masheet').className);
+};
+
+// Tombol kontrol overlay Modul Ajar
+if(_$('modopen')) _$('modopen').onclick = () => window.__openModulAjarFromLesson();
+_$('maclose').onclick = () => _$('ma').hidden = true;
+_$('madonePdf').onclick = () => {
+  maPending='pdf';
+  _$('maasktxt').textContent='Apakah editing sudah selesai? Siap menyimpan Modul Ajar ke PDF?';
+  _$('maask').hidden=false;
+};
+_$('madoneDoc').onclick = () => {
+  maPending='doc';
+  _$('maasktxt').textContent='Apakah editing sudah selesai? Siap menyimpan Modul Ajar ke Word (.doc)?';
+  _$('maask').hidden=false;
+};
+_$('mano').onclick = () => { _$('maask').hidden=true; maPending=''; };
+_$('mayes').onclick = async () => {
+  _$('maask').hidden=true;
+  if(maPending==='pdf') await saveMaPdf();
+  else if(maPending==='doc') saveMaWord();
+  maPending='';
+};
+
+// Export PDF (pola sama seperti Jobsheet makePdf)
+function makeMaPdf(){
+  const sh=_$('masheet'), pdf=new window.jspdf.jsPDF('p','mm','a4');
+  const clean=t=>t.replace(/Ω/g,'ohm').replace(/−/g,'-').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/…/g,'...').replace(/•/g,'-').replace(/[^\x20-\xff]/g,'');
+  const rgb=c=>{const m=c.match(/[\d.]+/g);return!m||(m.length>3&&+m[3]===0)?null:m.slice(0,3).map(Number)};
+  sh.querySelectorAll('.mpage').forEach((page,n)=>{
+    if(n)pdf.addPage();
+    const o=page.getBoundingClientRect(),k=Math.min(210/o.width,297/o.height),dx=(210-o.width*k)/2;
+    const X=v=>dx+(v-o.left)*k, Y=v=>(v-o.top)*k;
+    const fill=(x,y,w,h,c)=>{if(c&&w>0&&h>0){pdf.setFillColor(...c);pdf.rect(X(x),Y(y),w*k,h*k,'F')}};
+    const els=[page,...page.querySelectorAll('*')];
+    els.forEach(el=>{
+      const s=getComputedStyle(el),r=el.getBoundingClientRect();
+      let bg=rgb(s.backgroundColor);
+      if(!bg && el.classList.contains('mhd')){
+        bg=sh.className==='mt2'?[15,92,71]:sh.className==='mt3'?[196,73,0]:[15,52,96];
+      }
+      fill(r.left,r.top,r.width,r.height,bg);
+      const bw=p=>parseFloat(s['border'+p+'Width'])||0,bc=p=>rgb(s['border'+p+'Color']);
+      fill(r.left,r.top,r.width,bw('Top'),bc('Top'));
+      fill(r.left,r.bottom-bw('Bottom'),r.width,bw('Bottom'),bc('Bottom'));
+      fill(r.left,r.top,bw('Left'),r.height,bc('Left'));
+      fill(r.right-bw('Right'),r.top,bw('Right'),r.height,bc('Right'));
+      if(el===page&&sh.className==='mt2'){fill(r.left,r.top,18,r.height,[15,92,71]);fill(r.left+18,r.top,6,r.height,[143,209,79])}
+      if(el.classList.contains('mhd')&&sh.className==='mt3'){
+        const x=X(r.right-53),y=Y(r.top+46);
+        pdf.setFillColor(31,41,51);pdf.circle(x,y,34*k,'F');
+        pdf.setFillColor(255,193,94);pdf.circle(x,y,23*k,'F');
+      }
+      if(el.tagName==='CANVAS')pdf.addImage(el.toDataURL('image/jpeg',.92),'JPEG',X(r.left),Y(r.top),r.width*k,r.height*k);
+    });
+    const write=(t,x,y,w,h,s)=>{
+      t=clean(t);if(!t)return;
+      pdf.setFont('helvetica',parseInt(s.fontWeight)>=600?'bold':'normal');
+      let pt=parseFloat(s.fontSize)*k*72/25.4;
+      pdf.setFontSize(pt);
+      const tw=pdf.getTextWidth(t);
+      if(w&&tw>w*k*1.05)pdf.setFontSize(pt*w*k/tw);
+      pdf.setTextColor(...(rgb(s.color)||[0,0,0]));
+      pdf.text(t,X(x),Y(y+h/2),{baseline:'middle'});
+    };
+    const walker=document.createTreeWalker(page,NodeFilter.SHOW_TEXT),range=document.createRange();let node;
+    while(node=walker.nextNode()){
+      const s=getComputedStyle(node.parentElement);
+      for(const m of node.textContent.matchAll(/\S+/g)){
+        range.setStart(node,m.index);range.setEnd(node,m.index+m[0].length);
+        const r=range.getBoundingClientRect();
+        if(r.width)write(m[0],r.left,r.top,r.width,r.height,s);
+      }
+    }
+    page.querySelectorAll('ol>li').forEach(li=>{
+      const r=li.getBoundingClientRect(),s=getComputedStyle(li),i=[...li.parentNode.children].indexOf(li)+1,lh=parseFloat(s.lineHeight)||18;
+      write(i+'.',r.left-16,r.top,0,lh,s);
+    });
+  });
+  return pdf;
+}
+
+async function saveMaPdf(){
+  const sh=_$('masheet'), say=t=>_$('mamsg').textContent=t, name='Modul-Ajar-TITL.pdf';
+  if(!window.jspdf) return say('Pembuat PDF gagal dimuat. Periksa koneksi internet, lalu muat ulang halaman.');
+  let pdf;
+  try{ document.activeElement.blur(); sh.style.zoom=1; pdf=makeMaPdf(); }
+  catch(e){ maFit(); return say('PDF gagal dibuat: '+e.message); }
+  maFit();
+  try{
+    if(typeof saver!=='undefined' && saver){
+      say('Menyimpan PDF...'); await saver.save({filename:name,data:pdf.output('blob')}); say('PDF Modul Ajar berhasil disimpan.');
+    }else{
+      pdf.save(name); say('PDF Modul Ajar diunduh. Periksa folder Download.');
+    }
+  }catch(e){ say('PDF belum tersimpan: '+(e.code||e.message)); }
+}
+
+// Export Word (.doc) yang dapat diedit di Microsoft Word
+function saveMaWord(){
+  const sh=_$('masheet'), say=t=>_$('mamsg').textContent=t, cls=sh.className;
+  const theme = cls==='mt2' ? {a:'#0f5c47',b:'#8fd14f',s:'#e8f6ee'}
+              : cls==='mt3' ? {a:'#c44900',b:'#1f2933',s:'#fff1e4'}
+              :               {a:'#0f3460',b:'#f2a900',s:'#e8f1fa'};
+  const clone = sh.cloneNode(true);
+  const origCanvases = sh.querySelectorAll('canvas');
+  clone.querySelectorAll('canvas').forEach((cv,i)=>{
+    if(origCanvases[i]){
+      const img=document.createElement('img');
+      img.src=origCanvases[i].toDataURL('image/png');
+      img.style.width='100%';
+      img.style.maxWidth='620px';
+      img.style.border='1px solid #95a5b0';
+      cv.parentNode.replaceChild(img,cv);
+    }
+  });
+  const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head><meta charset="utf-8"><title>Modul Ajar PM - SMK TITL</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;color:#16222b;line-height:1.45}
+.mpage{page-break-after:always;margin-bottom:20px}
+.mpage:last-child{page-break-after:auto}
+.mhd{background:${theme.a};color:#ffffff;padding:16px 20px;border-bottom:6px solid ${theme.b};margin-bottom:12px}
+.mhd .msub{font-size:9pt;text-transform:uppercase;letter-spacing:1px}
+.mhd b{font-size:16pt;display:block;margin-top:4px}
+.mhd .mtag{display:inline-block;margin-top:6px;padding:2px 8px;background:${theme.b};color:#14242e;font-size:9pt;font-weight:bold}
+h2.mtitle{background:${theme.a};color:#ffffff;padding:4px 10px;border-left:5px solid ${theme.b};font-size:11pt;margin:12px 0 6px}
+h3{background:${theme.s};color:${theme.a};padding:3px 8px;border-left:4px solid ${theme.b};font-size:10.5pt;margin:8px 0 4px}
+table{border-collapse:collapse;width:100%;margin:6px 0}
+th,td{border:1px solid #95a5b0;padding:5px 7px;vertical-align:top;font-size:9.5pt}
+th{background:${theme.s};color:${theme.a};font-weight:bold;text-align:left}
+.mline{border-bottom:1px dotted #667;height:20px}
+.mft{border-top:1px solid #cbd5dc;margin-top:14px;padding-top:4px;font-size:8.5pt;color:#52606d}
+.mbadge{background:${theme.s};color:${theme.a};padding:2px 6px;font-weight:bold;font-size:9pt;margin-right:4px}
+</style></head><body>${clone.innerHTML}
+</body></html>`;
+  const blob = new Blob(['\ufeff', docHtml], {type:'application/msword;charset=utf-8'});
+  const name = 'Modul-Ajar-TITL.doc';
+  try{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download=name;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+    say('File Word (.doc) Modul Ajar diunduh. Buka di Microsoft Word untuk mengedit lebih lanjut.');
+  }catch(e){
+    say('File Word belum tersimpan: '+e.message);
+  }
+}
+})();
+</script>
+
+<div id="docGuide" hidden>
+  <div id="dgHead">
+    <span id="dgLabel">Asisten Penyusunan</span>
+    <div style="display:flex;gap:4px">
+      <button id="dgMute" title="Suara">🔊</button>
+      <button id="dgMin" title="Sembunyikan/Tampilkan">—</button>
+      <button id="dgClose" title="Tutup">✕</button>
+    </div>
+  </div>
+  <div id="dgBody">
+    <canvas id="dgCanvas" width="152" height="192" aria-label="Asisten kartun"></canvas>
+    <div id="dgBubble">
+      <div id="dgTitle"></div>
+      <p id="dgText"></p>
+    </div>
+  </div>
+  <div id="dgFoot">
+    <button id="dgPrev">◀</button>
+    <span id="dgStep">1/5</span>
+    <button id="dgPlay" class="p">Jeda</button>
+    <button id="dgNext">▶</button>
+  </div>
+</div>
+
+<script>
+(()=>{
+const _$=id=>document.getElementById(id);
+const box=_$('docGuide'), cv=_$('dgCanvas'), ctx=cv.getContext('2d');
+let mode='', steps=[], idx=0, playing=true, muted=false, talking=false, timer=null, tok=0, animId=0;
+
+const JS_STEPS=[
+  {t:'1. Identitas & Judul Jobsheet',p:'Lengkapi nama siswa, kelas, tanggal, dan guru pembimbing. Pastikan judul sesuai jenis rangkaian aktif dari simulator.'},
+  {t:'2. Tujuan, Alat & Bahan',p:'Periksa daftar komponen dan rating daya (minimal 2× daya hitung). Sesuaikan jika menggunakan trainer atau multimeter berbeda di bengkel.'},
+  {t:'3. Gambar Skema & K3',p:'Gunakan skema rangkaian yang sudah digambar otomatis. Pastikan aturan K3 menekankan saklar OFF dan pemasangan probe yang benar.'},
+  {t:'4. Langkah Kerja & Analisis',p:'Ikuti urutan merangkai, mengukur tegangan (paralel) dan arus (seri), lalu bandingkan hasil hitung simulator dengan hasil ukur aktual.'},
+  {t:'5. Pilih Template & Simpan PDF',p:'Pilih template Biru Teknik, Hijau Lab, atau Oranye Vokasi. Ketuk teks mana pun untuk mengedit, lalu tekan Selesai edit, simpan PDF.'}
+];
+
+const MA_STEPS=[
+  {t:'1. Identitas Umum Modul Ajar',p:'Ketuk tabel Identitas untuk mengisi nama sekolah, penyusun, tahun pelajaran, dan alokasi waktu sesuai jadwal SMK TITL Anda.'},
+  {t:'2. Identifikasi & Desain PM',p:'Tinjau kesiapan siswa, karakteristik materi, 3 dimensi profil lulusan, CP/TP, serta topik kontekstual dan lintas disiplin.'},
+  {t:'3. Pengalaman Belajar (MMJ)',p:'Pastikan Kegiatan Awal, Inti (Memahami–Mengaplikasi–Merefleksi), dan Penutup memuat unsur Berkesadaran, Bermakna, dan Menggembirakan.'},
+  {t:'4. Asesmen, Rubrik & Jobsheet',p:'Periksa asesmen diagnostik–formatif–sumatif, rubrik praktikum, serta lampiran Jobsheet lengkap dengan gambar skema rangkaian otomatis.'},
+  {t:'5. Template & Ekspor PDF / Word',p:'Pilih desain Biru Teknik Listrik, Hijau Energi & K3, atau Oranye Vokasi TITL. Simpan sebagai PDF atau Word (.doc) untuk diedit lebih lanjut.'}
+];
+
+function drawAvatar(t){
+  ctx.clearRect(0,0,152,192);
+  // Latar belakang papan kecil
+  ctx.fillStyle='#e8f1fa';ctx.fillRect(0,0,152,138);
+  ctx.fillStyle='#b7c9d8';ctx.fillRect(0,138,152,54);
+  // Badan jas lab / guru
+  ctx.fillStyle='#1f8a70';
+  ctx.beginPath();ctx.moveTo(42,192);ctx.lineTo(50,124);ctx.lineTo(102,124);ctx.lineTo(110,192);ctx.closePath();ctx.fill();
+  // Kerah putih & dasi
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(64,124);ctx.lineTo(76,144);ctx.lineTo(88,124);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#c44900';ctx.beginPath();ctx.moveTo(73,132);ctx.lineTo(79,132);ctx.lineTo(81,158);ctx.lineTo(76,166);ctx.lineTo(71,158);ctx.closePath();ctx.fill();
+  // Lengan kanan menunjuk/bergerak
+  const wave=talking?Math.sin(t*10)*0.18:Math.sin(t*2)*0.04;
+  ctx.save();ctx.translate(100,134);ctx.rotate(-0.45+wave);
+  ctx.fillStyle='#1f8a70';ctx.fillRect(-7,0,14,38);
+  ctx.fillStyle='#f2b98a';ctx.beginPath();ctx.arc(0,40,8,0,7);ctx.fill();
+  // Penunjuk / spidol
+  ctx.fillStyle='#f2a900';ctx.fillRect(-2,36,4,22);
+  ctx.restore();
+  // Lengan kiri
+  ctx.save();ctx.translate(52,134);ctx.rotate(0.2);
+  ctx.fillStyle='#1f8a70';ctx.fillRect(-7,0,14,34);
+  ctx.fillStyle='#f2b98a';ctx.beginPath();ctx.arc(0,36,8,0,7);ctx.fill();
+  ctx.restore();
+  // Kepala
+  const bob=Math.sin(t*3)*2;
+  ctx.save();ctx.translate(76,82+bob);
+  // Rambut
+  ctx.fillStyle='#2a1a12';ctx.beginPath();ctx.arc(0,-8,34,Math.PI,0);ctx.fill();
+  // Wajah
+  ctx.fillStyle='#f2b98a';ctx.beginPath();ctx.arc(0,0,30,0,7);ctx.fill();
+  // Rambut atas
+  ctx.fillStyle='#2a1a12';ctx.beginPath();ctx.arc(0,-12,29,Math.PI*1.08,Math.PI*1.92);ctx.fill();
+  // Kacamata & mata berkedip
+  const blink=(t%4<0.14);
+  ctx.strokeStyle='#1f2933';ctx.lineWidth=2.5;
+  [-11,11].forEach(ex=>{
+    ctx.fillStyle='#fff';
+    ctx.beginPath();ctx.ellipse(ex,-2,7,blink?1:7,0,0,7);ctx.fill();
+    if(!blink){ctx.fillStyle='#111';ctx.beginPath();ctx.arc(ex,-2,3.2,0,7);ctx.fill();}
+    ctx.beginPath();ctx.arc(ex,-2,9,0,7);ctx.stroke();
+  });
+  ctx.beginPath();ctx.moveTo(-2,-2);ctx.lineTo(2,-2);ctx.stroke();
+  // Mulut berbicara
+  const open=talking?4+Math.abs(Math.sin(t*14))*7:2.5;
+  ctx.fillStyle='#8e2430';
+  ctx.beginPath();ctx.ellipse(0,14,8,open,0,0,7);ctx.fill();
+  ctx.restore();
+}
+
+function loop(now){
+  if(box.hidden)return;
+  drawAvatar(now/1000);
+  animId=requestAnimationFrame(loop);
+}
+
+function stopSpeak(){
+  tok++;talking=false;
+  clearTimeout(timer);timer=null;
+  if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(_){}
+}
+
+function speakStep(){
+  stopSpeak();
+  const s=steps[idx]; if(!s)return;
+  _$('dgTitle').textContent=s.t;
+  _$('dgText').textContent=s.p;
+  _$('dgStep').textContent=(idx+1)+'/'+steps.length;
+  _$('dgPlay').textContent=playing?'Jeda':'Putar';
+  if(!playing)return;
+  const my=tok;
+  if(!muted && window.speechSynthesis){
+    const u=new SpeechSynthesisUtterance(s.t.replace(/^\d+\.\s*/,'')+'. '+s.p);
+    u.lang='id-ID';u.rate=0.98;
+    const v=speechSynthesis.getVoices().find(x=>/^id/i.test(x.lang));
+    if(v)u.voice=v;
+    u.onstart=()=>{if(my===tok)talking=true};
+    u.onend=u.onerror=()=>{
+      if(my!==tok)return;
+      talking=false;
+      if(playing && idx<steps.length-1) timer=setTimeout(()=>{idx++;speakStep()},1400);
+      else if(idx>=steps.length-1){playing=false;_$('dgPlay').textContent='Ulang'}
+    };
+    talking=true;
+    speechSynthesis.speak(u);
+  }else{
+    timer=setTimeout(()=>{
+      if(my!==tok||!playing)return;
+      if(idx<steps.length-1){idx++;speakStep()}
+      else{playing=false;_$('dgPlay').textContent='Ulang'}
+    },4500);
+  }
+}
+
+function showGuide(which){
+  mode=which;
+  steps=which==='ma'?MA_STEPS:JS_STEPS;
+  _$('dgLabel').textContent=which==='ma'?'Asisten Modul Ajar PM':'Asisten Jobsheet';
+  idx=0; playing=true;
+  box.classList.remove('min');
+  box.hidden=false;
+  cancelAnimationFrame(animId);
+  animId=requestAnimationFrame(loop);
+  speakStep();
+}
+
+function hideGuide(){
+  stopSpeak();
+  box.hidden=true;
+  cancelAnimationFrame(animId);
+}
+
+_$('dgPrev').onclick=()=>{idx=Math.max(0,idx-1);playing=true;speakStep()};
+_$('dgNext').onclick=()=>{idx=Math.min(steps.length-1,idx+1);playing=true;speakStep()};
+_$('dgPlay').onclick=()=>{
+  if(!playing && idx>=steps.length-1)idx=0;
+  playing=!playing;
+  if(playing)speakStep(); else {stopSpeak();_$('dgPlay').textContent='Putar'}
+};
+_$('dgMute').onclick=()=>{
+  muted=!muted;
+  _$('dgMute').textContent=muted?'🔇':'🔊';
+  if(playing)speakStep();
+};
+_$('dgMin').onclick=()=>box.classList.toggle('min');
+_$('dgClose').onclick=hideGuide;
+
+// Pantau otomatis kapan overlay #js atau #ma dibuka/ditutup
+const watch=(el,name)=>{
+  if(!el)return;
+  new MutationObserver(()=>{
+    if(!el.hidden) showGuide(name);
+    else if(_$('js').hidden && _$('ma').hidden) hideGuide();
+  }).observe(el,{attributes:true,attributeFilter:['hidden']});
+};
+watch(_$('js'),'js');
+watch(_$('ma'),'ma');
+})();
+</script>
+</body></html>
